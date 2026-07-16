@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quản lý hóa đơn - SuperMarket Mini</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Font Awesome -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+
+    <!-- Main CSS -->
+    <link rel="stylesheet" href="../../assets/css/main.css" />
+
+    <style>
+      .main-content {
+        margin-left: 0 !important;
+        padding: 24px !important;
+        min-height: 100vh;
+        background: #f1f5f9;
+        font-family: "Inter", sans-serif;
+      }
+
+      .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        background: #ffffff;
+        padding: 20px 24px;
+        border-radius: 14px;
+        border: 1px solid #e2e8f0;
+      }
+
+      .filter-card {
+        margin-bottom: 20px;
+        background: #ffffff;
+        border-radius: 14px;
+        border: 1px solid #e2e8f0;
+        padding: 24px;
+      }
+
+      .filter-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 16px;
+        align-items: end;
+      }
+
+      .form-control {
+        width: 100%;
+        padding: 10px 14px;
+        border-radius: 10px;
+        border: 1px solid #cbd5e1;
+        font-size: 14px;
+      }
+
+      .table-container {
+        background: #ffffff;
+        border-radius: 14px;
+        border: 1px solid #e2e8f0;
+        overflow: hidden;
+      }
+
+      .table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      .table thead th {
+        background: #f8fafc;
+        padding: 12px 14px;
+        font-size: 12px;
+        text-transform: uppercase;
+        color: #64748b;
+        border-bottom: 1px solid #e2e8f0;
+        text-align: left;
+      }
+
+      .table td {
+        padding: 14px;
+        border-bottom: 1px solid #f1f5f9;
+        font-size: 14px;
+      }
+
+      .table tbody tr:hover td {
+        background: #f9fbff;
+        cursor: pointer;
+      }
+
+      .badge {
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .badge-paid {
+        background: #dcfce7;
+        color: #166534;
+      }
+      .badge-cancelled {
+        background: #fee2e2;
+        color: #991b1b;
+      }
+      .badge-cash {
+        background: #e0f2fe;
+        color: #0369a1;
+      }
+      .badge-card {
+        background: #f3e8ff;
+        color: #7e22ce;
+      }
+      .badge-transfer {
+        background: #fef3c7;
+        color: #92400e;
+      }
+
+      /* Modal Details */
+      .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .modal.show {
+        display: flex;
+      }
+
+      .modal-content {
+        background: white;
+        border-radius: 14px;
+        width: 100%;
+        max-width: 800px;
+        max-height: 90vh;
+        overflow-y: auto;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+      }
+
+      .modal-header,
+      .modal-footer {
+        padding: 16px 24px;
+        border-bottom: 1px solid #f1f5f9;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .modal-footer {
+        border-bottom: none;
+        border-top: 1px solid #f1f5f9;
+        justify-content: flex-end;
+        gap: 12px;
+      }
+
+      .modal-body {
+        padding: 24px;
+      }
+
+      .invoice-info-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+        margin-bottom: 24px;
+        padding-bottom: 24px;
+        border-bottom: 1px dashed #e2e8f0;
+      }
+
+      .info-item label {
+        display: block;
+        font-size: 12px;
+        color: #64748b;
+        margin-bottom: 4px;
+        text-transform: uppercase;
+        letter-spacing: 0.025em;
+      }
+
+      .info-item span {
+        font-weight: 600;
+        color: #1e293b;
+      }
+
+      .summary-box {
+        background: #f8fafc;
+        padding: 16px;
+        border-radius: 12px;
+        margin-top: 24px;
+      }
+
+      .summary-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 8px;
+      }
+
+      .summary-row:last-child {
+        margin-bottom: 0;
+        padding-top: 8px;
+        border-top: 1px solid #e2e8f0;
+        font-weight: 700;
+        font-size: 1.125rem;
+        color: var(--primary-600);
+      }
+
+      .btn-cancel-invoice {
+        background: #fee2e2;
+        color: #ef4444;
+        border: 1px solid #fecaca;
+      }
+
+      .btn-cancel-invoice:hover {
+        background: #fecaca;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="main-content">
+      <div class="page-header">
+        <div>
+          <h1 class="text-2xl font-bold text-gray-900">Quản lý hóa đơn</h1>
+          <p class="text-gray-500 mt-1">Tra cứu và quản lý lịch sử bán hàng</p>
+        </div>
+      </div>
+
+      <!-- Filters -->
+      <div class="filter-card">
+        <div class="filter-grid">
+          <div class="form-group">
+            <label>Từ ngày</label>
+            <input type="date" id="fromDate" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label>Đến ngày</label>
+            <input type="date" id="toDate" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label>Trạng thái</label>
+            <select id="filterStatus" class="form-control">
+              <option value="all">Tất cả</option>
+              <option value="PAID">Đã thanh toán</option>
+              <option value="CANCELLED">Đã hủy</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Tìm kiếm</label>
+            <input
+              type="text"
+              id="searchKeyword"
+              class="form-control"
+              placeholder="Mã hóa đơn, khách hàng..."
+            />
+          </div>
+          <div class="flex gap-2" style="margin-bottom: 19px">
+            <button id="btnSearch" class="btn btn-primary" style="flex: 1">
+              <i class="fas fa-search mr-2"></i> Lọc
+            </button>
+            <button id="btnReset" class="btn btn-outline" title="Làm mới">
+              <i class="fas fa-undo"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Table Container -->
+      <div class="table-container">
+        <div class="table-responsive">
+          <table class="table" id="invoiceTable">
+            <thead>
+              <tr>
+                <th width="120">Số hóa đơn</th>
+                <th>Thời gian</th>
+                <th>Khách hàng</th>
+                <th>Thu ngân</th>
+                <th>Tổng tiền</th>
+                <th>Thanh toán</th>
+                <th width="120" class="text-center">Trạng thái</th>
+              </tr>
+            </thead>
+            <tbody id="invoiceTableBody">
+              <tr>
+                <td colspan="7" class="text-center py-10">
+                  Đang tải dữ liệu...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="p-4 border-t flex justify-between items-center">
+          <div class="text-sm text-gray-500">
+            Hiển thị <span id="currentCount">0</span> hóa đơn
+          </div>
+          <div id="pagination" class="flex gap-2"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Details Modal -->
+    <div id="invoiceModal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 class="text-xl font-bold text-gray-900">Chi tiết hóa đơn</h3>
+          <button class="modal-close"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body" id="invoiceDetails">
+          <!-- Content populated by JS -->
+          <div class="text-center py-10">
+            <i class="fas fa-spinner fa-spin mr-2"></i>Đang tải...
+          </div>
+        </div>
+        <div class="modal-footer">
+          <div id="cancelActionContainer" style="margin-right: auto">
+            <!-- Cancel button will be here if permitted -->
+          </div>
+          <button type="button" class="btn btn-outline modal-close">
+            Đóng
+          </button>
+          <button type="button" class="btn btn-primary" id="btnPrintInvoice">
+            <i class="fas fa-print mr-2"></i> In hóa đơn
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="../../js/core/config.js" type="module"></script>
+    <script src="../../js/utils.js" type="module"></script>
+    <script src="../../js/pages/invoices.js" type="module"></script>
+  </body>
+</html>

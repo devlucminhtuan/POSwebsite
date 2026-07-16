@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Đăng ký - SuperMarket Mini</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Font Awesome -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+
+    <!-- Main CSS -->
+    <link rel="stylesheet" href="./assets/css/main.css" />
+
+    <style>
+      .register-form {
+        margin-top: var(--spacing-6);
+      }
+
+      .input-group {
+        position: relative;
+      }
+
+      .input-icon {
+        position: absolute;
+        left: var(--spacing-4);
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--gray-400);
+      }
+
+      .input-group .form-input {
+        padding-left: var(--spacing-10);
+      }
+
+      .password-toggle {
+        position: absolute;
+        right: var(--spacing-4);
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        color: var(--gray-400);
+        cursor: pointer;
+        padding: var(--spacing-1);
+      }
+
+      .password-toggle:hover {
+        color: var(--gray-600);
+      }
+
+      .password-strength {
+        margin-top: var(--spacing-2);
+      }
+
+      .strength-bar {
+        height: 4px;
+        background: var(--gray-200);
+        border-radius: var(--radius-sm);
+        overflow: hidden;
+      }
+
+      .strength-fill {
+        height: 100%;
+        width: 0;
+        transition: all 0.3s;
+        border-radius: var(--radius-sm);
+      }
+
+      .strength-weak {
+        background: var(--danger);
+        width: 33%;
+      }
+      .strength-medium {
+        background: var(--warning);
+        width: 66%;
+      }
+      .strength-strong {
+        background: var(--success);
+        width: 100%;
+      }
+
+      .strength-text {
+        font-size: var(--font-size-xs);
+        margin-top: var(--spacing-1);
+        color: var(--gray-500);
+      }
+
+      .btn-register {
+        width: 100%;
+        padding: var(--spacing-4);
+        font-size: var(--font-size-base);
+        font-weight: 600;
+      }
+
+      .terms {
+        font-size: var(--font-size-sm);
+        color: var(--gray-600);
+        text-align: center;
+        margin-top: var(--spacing-4);
+      }
+
+      .terms a {
+        color: var(--primary);
+      }
+    </style>
+  </head>
+  <body class="auth-page">
+    <div class="auth-container">
+      <div class="auth-card">
+        <div class="auth-header">
+          <div class="auth-logo">
+            <i class="fas fa-user-plus"></i>
+          </div>
+          <h1 class="auth-title">Tạo tài khoản mới</h1>
+          <p class="auth-subtitle">Đăng ký để sử dụng hệ thống</p>
+        </div>
+
+        <form class="register-form" id="registerForm">
+          <div class="form-group">
+            <label class="form-label form-label-required" for="fullName"
+              >Họ và tên</label
+            >
+            <div class="input-group">
+              <i class="fas fa-id-card input-icon"></i>
+              <input
+                type="text"
+                id="fullName"
+                name="fullName"
+                class="form-input"
+                placeholder="Nhập họ và tên đầy đủ"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label form-label-required" for="username"
+              >Tên đăng nhập</label
+            >
+            <div class="input-group">
+              <i class="fas fa-user input-icon"></i>
+              <input
+                type="text"
+                id="username"
+                name="username"
+                class="form-input"
+                placeholder="4-20 ký tự, chỉ chữ, số và gạch dưới"
+                required
+                pattern="^[a-zA-Z0-9_]{4,20}$"
+              />
+            </div>
+            <p class="form-hint">
+              Từ 4-20 ký tự, chỉ chứa chữ cái, số và dấu gạch dưới
+            </p>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="phone">Số điện thoại</label>
+            <div class="input-group">
+              <i class="fas fa-phone input-icon"></i>
+              <input
+                type="tel"
+                id="phone"
+                name="phone"
+                class="form-input"
+                placeholder="Nhập số điện thoại"
+                pattern="^[0-9]{10,11}$"
+              />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label form-label-required" for="password"
+              >Mật khẩu</label
+            >
+            <div class="input-group">
+              <i class="fas fa-lock input-icon"></i>
+              <input
+                type="password"
+                id="password"
+                name="password"
+                class="form-input"
+                placeholder="Tối thiểu 8 ký tự"
+                required
+                minlength="8"
+              />
+              <button type="button" class="password-toggle" id="togglePassword">
+                <i class="fas fa-eye"></i>
+              </button>
+            </div>
+            <div class="password-strength">
+              <div class="strength-bar">
+                <div class="strength-fill" id="strengthFill"></div>
+              </div>
+              <p class="strength-text" id="strengthText">
+                Mật khẩu phải có ít nhất 8 ký tự, 1 chữ hoa và 1 số
+              </p>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label form-label-required" for="confirmPassword"
+              >Xác nhận mật khẩu</label
+            >
+            <div class="input-group">
+              <i class="fas fa-lock input-icon"></i>
+              <input
+                type="password"
+                id="confirmPassword"
+                name="confirmPassword"
+                class="form-input"
+                placeholder="Nhập lại mật khẩu"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="role">Vai trò</label>
+            <select id="role" name="role" class="form-select">
+              <option value="Cashier">Thu ngân (Cashier)</option>
+              <option value="Warehouse">Kho (Warehouse)</option>
+            </select>
+            <p class="form-hint">Chỉ Admin mới có thể tạo tài khoản Manager</p>
+          </div>
+
+          <button
+            type="submit"
+            class="btn btn-primary btn-register"
+            id="btnRegister"
+          >
+            <i class="fas fa-user-plus"></i>
+            <span>Đăng ký</span>
+          </button>
+        </form>
+
+        <div class="auth-footer">
+          <p>Đã có tài khoản? <a href="./index.html">Đăng nhập</a></p>
+        </div>
+      </div>
+    </div>
+
+    <script type="module">
+      import { showToast, showLoading } from "./js/utils.js";
+      import { CONFIG } from "./js/core/config.js";
+
+      // Toggle password visibility
+      document
+        .getElementById("togglePassword")
+        .addEventListener("click", function () {
+          const passwordInput = document.getElementById("password");
+          const icon = this.querySelector("i");
+
+          if (passwordInput.type === "password") {
+            passwordInput.type = "text";
+            icon.classList.remove("fa-eye");
+            icon.classList.add("fa-eye-slash");
+          } else {
+            passwordInput.type = "password";
+            icon.classList.remove("fa-eye-slash");
+            icon.classList.add("fa-eye");
+          }
+        });
+
+      // Password strength checker
+      document
+        .getElementById("password")
+        .addEventListener("input", function () {
+          const password = this.value;
+          const fill = document.getElementById("strengthFill");
+          const text = document.getElementById("strengthText");
+
+          let strength = 0;
+          if (password.length >= 8) strength++;
+          if (/[A-Z]/.test(password)) strength++;
+          if (/[0-9]/.test(password)) strength++;
+          if (/[^A-Za-z0-9]/.test(password)) strength++;
+
+          fill.className = "strength-fill";
+
+          if (password.length === 0) {
+            text.textContent =
+              "Mật khẩu phải có ít nhất 8 ký tự, 1 chữ hoa và 1 số";
+          } else if (strength <= 1) {
+            fill.classList.add("strength-weak");
+            text.textContent = "Mật khẩu yếu";
+            text.style.color = "var(--danger)";
+          } else if (strength === 2 || strength === 3) {
+            fill.classList.add("strength-medium");
+            text.textContent = "Mật khẩu trung bình";
+            text.style.color = "var(--warning)";
+          } else {
+            fill.classList.add("strength-strong");
+            text.textContent = "Mật khẩu mạnh";
+            text.style.color = "var(--success)";
+          }
+        });
+
+      // Handle register form submission
+      document
+        .getElementById("registerForm")
+        .addEventListener("submit", async function (e) {
+          e.preventDefault();
+
+          const fullName = document.getElementById("fullName").value.trim();
+          const username = document.getElementById("username").value.trim();
+          const phone = document.getElementById("phone").value.trim();
+          const password = document.getElementById("password").value;
+          const confirmPassword =
+            document.getElementById("confirmPassword").value;
+          const role = document.getElementById("role").value;
+
+          // Validation
+          if (!fullName) {
+            showToast("Vui lòng nhập họ và tên", "warning");
+            return;
+          }
+
+          if (!username || !/^[a-zA-Z0-9_]{4,20}$/.test(username)) {
+            showToast("Tên đăng nhập không hợp lệ", "warning");
+            return;
+          }
+
+          if (password.length < 8) {
+            showToast("Mật khẩu phải có ít nhất 8 ký tự", "warning");
+            return;
+          }
+
+          if (!/[A-Z]/.test(password) || !/[0-9]/.test(password)) {
+            showToast("Mật khẩu phải có ít nhất 1 chữ hoa và 1 số", "warning");
+            return;
+          }
+
+          if (password !== confirmPassword) {
+            showToast("Mật khẩu xác nhận không khớp", "error");
+            return;
+          }
+
+          try {
+            showLoading(true, "Đang đăng ký...");
+
+            const userData = {
+              fullName,
+              username,
+              password,
+              confirmPassword,
+              phone: phone || undefined,
+              role,
+            };
+
+            const response = await fetch(
+              `${CONFIG.API_BASE_URL}/auth/register`,
+              {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                },
+                body: JSON.stringify(userData),
+              },
+            );
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+              throw new Error(data.message || "Đăng ký thất bại");
+            }
+
+            showToast("Đăng ký thành công! Vui lòng đăng nhập.", "success");
+
+            // Redirect to login
+            setTimeout(() => {
+              window.location.href = "/index.html";
+            }, 1500);
+          } catch (error) {
+            showToast(error.message, "error");
+          } finally {
+            showLoading(false);
+          }
+        });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>POS - Bán hàng - SuperMarket Mini</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Font Awesome -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+
+    <!-- Main CSS -->
+    <link rel="stylesheet" href="../../assets/css/main.css" />
+
+    <!-- POS CSS -->
+    <link rel="stylesheet" href="../../assets/css/pos.css" />
+  </head>
+  <body>
+
+      <!-- Sidebar -->
+      <!-- <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+          <a href="../../dashboard.html" class="sidebar-brand">
+            <i class="fas fa-store"></i>
+            <span>SuperMarket</span>
+          </a>
+        </div>
+
+        <nav class="sidebar-nav">
+          <div class="nav-item">
+            <a href="../../dashboard.html" class="nav-link">
+              <i class="fas fa-chart-pie"></i>
+              <span>Dashboard</span>
+            </a>
+          </div>
+
+          <div class="nav-divider"></div>
+
+          <div class="nav-item active" data-menu="pos">
+            <a href="./index.html" class="nav-link highlight">
+              <i class="fas fa-cash-register"></i>
+              <span>POS - Bán hàng</span>
+            </a>
+          </div>
+
+          <div class="nav-divider"></div>
+
+          <div class="nav-item" data-menu="products">
+            <a href="../products/list.html" class="nav-link">
+              <i class="fas fa-box"></i>
+              <span>Sản phẩm</span>
+            </a>
+          </div>
+
+          <div class="nav-item" data-menu="inventory">
+            <a href="../inventory/list.html" class="nav-link">
+              <i class="fas fa-boxes-stacked"></i>
+              <span>Tồn kho</span>
+            </a>
+          </div>
+
+          <div class="nav-item" data-menu="invoices">
+            <a href="../invoices/list.html" class="nav-link">
+              <i class="fas fa-file-invoice"></i>
+              <span>Hóa đơn</span>
+            </a>
+          </div>
+        </nav>
+      </aside> -->
+
+      <!-- Main Content -->
+      <main class="main-content">
+        <!-- Header -->
+        <header class="app-header">
+          <!-- <div class="header-left">
+            <button class="sidebar-toggle" id="sidebarToggle">
+              <i class="fas fa-bars"></i>
+            </button>
+            <h1 class="page-title">
+              <i class="fas fa-cash-register"></i>
+              POS - Bán hàng
+            </h1>
+          </div> -->
+
+          <div class="header-right">
+            <!-- Barcode Input -->
+            <div class="barcode-input-wrapper" style="position: relative;">
+              <i class="fas fa-barcode"></i>
+              <input
+                type="text"
+                id="barcodeInput"
+                class="barcode-input"
+                placeholder="Quét mã vạch hoặc nhập tên để tìm..."
+                autofocus
+                autocomplete="off"
+              />
+              <button class="btn-scan" id="btnScan" title="Tìm kiếm sản phẩm">
+                <i class="fas fa-search"></i>
+              </button>
+              <div id="searchDropdown" class="search-results-dropdown" style="display: none;"></div>
+            </div>
+
+            <!-- User Menu -->
+            <!-- <div class="user-menu" id="userMenu">
+              <div class="user-info" id="userInfo">
+                <div class="user-avatar">
+                  <i class="fas fa-user"></i>
+                </div>
+                <div class="user-details">
+                  <span class="user-name" id="userName">Loading...</span>
+                  <span class="user-role" id="userRole">Loading...</span>
+                </div>
+              </div>
+
+              <div class="dropdown-menu" id="userDropdown">
+                <a href="#" class="dropdown-item" id="logoutBtn">
+                  <i class="fas fa-sign-out-alt"></i>
+                  <span>Đăng xuất</span>
+                </a>
+              </div>
+            </div> -->
+          </div>
+        </header>
+
+        <!-- POS Content -->
+        <div class="pos-content">
+          <!-- Left Panel - Cart & Checkout -->
+          <div class="pos-cart-panel">
+            <!-- Cart Header -->
+            <div class="cart-header">
+              <h3><i class="fas fa-shopping-cart"></i> Giỏ hàng</h3>
+              <span class="cart-count" id="cartCount">0 sản phẩm</span>
+            </div>
+
+            <!-- Cart Items -->
+            <div class="cart-items" id="cartItems">
+              <div class="cart-empty" id="cartEmpty">
+                <i class="fas fa-cart-arrow-down"></i>
+                <p>Giỏ hàng trống</p>
+                <span>Quét mã vạch hoặc chọn sản phẩm để thêm vào giỏ</span>
+              </div>
+              <!-- Cart items will be added here dynamically -->
+            </div>
+
+            <!-- Customer Info -->
+            <div class="customer-section">
+              <div class="customer-header" id="customerHeader">
+                <span><i class="fas fa-user"></i> Khách lẻ</span>
+                <button class="btn-select-customer" id="btnSelectCustomer">
+                  <i class="fas fa-edit"></i>
+                </button>
+              </div>
+              <div
+                class="customer-search"
+                id="customerSearch"
+                style="display: none"
+              >
+                <input
+                  type="text"
+                  id="customerPhone"
+                  placeholder="Số điện thoại khách hàng"
+                />
+                <button class="btn-search-customer" id="btnSearchCustomer">
+                  <i class="fas fa-search"></i>
+                </button>
+                <button class="btn-close-search" id="btnCloseCustomerSearch">
+                  <i class="fas fa-times"></i>
+                </button>
+              </div>
+              <div
+                class="customer-info"
+                id="customerInfo"
+                style="display: none"
+              >
+                <span class="customer-name" id="customerNameDisplay"></span>
+                <span class="customer-phone" id="customerPhoneDisplay"></span>
+                <button class="btn-clear-customer" id="btnClearCustomer">
+                  <i class="fas fa-times"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Cart Summary -->
+            <div class="cart-summary">
+              <div class="summary-row">
+                <span>Tạm tính</span>
+                <span id="subtotal">0 ₫</span>
+              </div>
+              <div class="summary-row discount-row">
+                <span>Chiết khấu</span>
+                <div class="discount-input-wrapper">
+                  <input type="number" id="discountAmount" value="0" min="0" />
+                  <span>₫</span>
+                </div>
+              </div>
+              <div class="summary-row total-row">
+                <span>Tổng cộng</span>
+                <span id="totalAmount">0 ₫</span>
+              </div>
+            </div>
+
+            <!-- Payment Buttons -->
+            <div class="payment-actions">
+              <button class="btn btn-secondary btn-cancel" id="btnCancel">
+                <i class="fas fa-times"></i>
+                Hủy
+              </button>
+              <button
+                class="btn btn-primary btn-payment"
+                id="btnPayment"
+                disabled
+              >
+                <i class="fas fa-credit-card"></i>
+                Thanh toán
+              </button>
+            </div>
+          </div>
+
+          <!-- Right Panel - Products -->
+          <!-- <div class="pos-products-panel">
+            <div class="pos-workspace">
+              <section class="pos-tools-card">
+                <div class="tools-header">
+                  <div>
+                    <p class="tools-label">Màn hình thu ngân</p>
+                    <h2>Thao tác nhanh tại quầy</h2>
+                  </div>
+                  <div class="tools-badge">
+                    <i class="fas fa-bolt"></i>
+                    <span>POS Mode</span>
+                  </div>
+                </div> -->
+            <!-- C -->
+            <!-- <div class="category-filter">
+                        <button class="category-btn active" data-category="all">
+                            <i class="fas fa-th-large"></i>
+                            Tất cả
+                        </button> -->
+            <!-- Categories will be loaded dynamically -->
+            <!-- <div id="categoryList"></div>
+                    </div>  -->
+
+            <!-- Products Grid -->
+            <!-- <div class="products-grid" id="productsGrid">
+              <div class="products-loading">
+                <i class="fas fa-spinner fa-spin"></i>
+                <p>Đang tải sản phẩm...</p>
+              </div>
+            </div>  -->
+
+            <!-- Quick Actions -->
+            <!-- <div class="quick-actions">
+              <button class="quick-btn" id="btnNewOrder">
+                <i class="fas fa-plus"></i>
+                <span>Đơn mới</span>
+              </button>
+              <button class="quick-btn" id="btnHoldOrder">
+                <i class="fas fa-pause"></i>
+                <span>Tạm giữ</span>
+              </button>
+              <button class="quick-btn" id="btnViewHeld">
+                <i class="fas fa-list"></i>
+                <span>Đơn tạm</span>
+              </button>
+              <button class="quick-btn" id="btnCalculator">
+                <i class="fas fa-calculator"></i>
+                <span>Máy tính</span>
+              </button>
+            </div>
+          </div>
+        </div> -->
+      </main>
+    </div>
+
+    <!-- Payment Modal -->
+    <div class="modal" id="paymentModal">
+      <div class="modal-overlay"></div>
+      <div class="modal-content payment-modal">
+        <div class="modal-header">
+          <h3>Thanh toán</h3>
+          <button class="btn-close-modal" id="btnClosePayment">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="payment-amount-display">
+            <span class="label">Tổng tiền cần thu</span>
+            <span class="amount" id="paymentAmount">0 ₫</span>
+          </div>
+
+          <div class="payment-methods">
+            <button class="payment-method-btn active" data-method="cash">
+              <i class="fas fa-money-bill-wave"></i>
+              <span>Tiền mặt</span>
+            </button>
+            <button class="payment-method-btn" data-method="qr">
+              <i class="fas fa-qrcode"></i>
+              <span>Quét QR</span>
+            </button>
+            <button class="payment-method-btn" data-method="transfer">
+              <i class="fas fa-university"></i>
+              <span>Chuyển khoản</span>
+            </button>
+          </div>
+
+          <!-- Cash Payment -->
+          <div class="payment-form cash-form" id="cashForm">
+            <div class="form-group">
+              <label>Khách đưa</label>
+              <input type="number" id="cashReceived" value="0" min="0" />
+            </div>
+            <div class="change-display">
+              <span>Tiền thừa trả khách</span>
+              <span id="changeAmount">0 ₫</span>
+            </div>
+          </div>
+
+          <!-- QR Payment -->
+          <div class="payment-form qr-form" id="qrForm" style="display: none">
+            <div class="qr-display" id="qrDisplay">
+              <div style="padding: 40px; text-align: center">
+                <i
+                  class="fas fa-spinner fa-spin"
+                  style="font-size: 32px; color: var(--primary)"
+                ></i>
+                <p style="margin-top: 16px; color: var(--gray-600)">
+                  Đang tạo mã QR...
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Transfer Payment -->
+          <div
+            class="payment-form transfer-form"
+            id="transferForm"
+            style="display: none"
+          >
+            <div class="form-group">
+              <label>Thông tin chuyển khoản</label>
+              <div class="transfer-info" id="transferInfo">
+                <p>Vui lòng chuyển khoản đến:</p>
+                <p class="highlight">
+                  Số TK: <span id="transferAccount">...</span>
+                </p>
+                <p>Chủ TK: <span id="transferOwner">...</span></p>
+                <p>Ngân hàng: <span id="transferBank">...</span></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Note -->
+          <div class="form-group pay-note">
+            <label>Ghi chú:</label>
+            <textarea
+              id="paymentNote"
+              rows="2"
+              placeholder="Ghi chú về đơn hàng..."
+            ></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" id="btnCancelPayment">Hủy</button>
+          <button class="btn btn-success" id="btnCompletePayment">
+            <i class="fas fa-check"></i>
+            Hoàn tất thanh toán
+          </button>
+        </div>
+        
+      </div>
+    </div>
+
+    <!-- Invoice Detail Modal (After Payment) -->
+    <div id="invoiceModal" class="modal" style="display: none; z-index: 2000;">
+      <div class="modal-overlay"></div>
+      <div class="modal-content" style="max-width: 600px; width: 95%;">
+        <div class="modal-header">
+          <h3 class="text-xl font-bold text-gray-900">Chi tiết hóa đơn</h3>
+          <button class="btn-close-modal" id="btnCloseInvoiceModal"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body" id="invoiceDetails" style="max-height: 70vh; overflow-y: auto; padding: 20px;">
+          <!-- Content populated by JS -->
+          <div class="text-center py-10">
+            <i class="fas fa-spinner fa-spin mr-2"></i>Đang tải...
+          </div>
+        </div>
+        <div class="modal-footer" style="justify-content: flex-end; gap: 10px;">
+          <button type="button" class="btn btn-secondary" id="btnNewOrderAfterInvoice">
+            <i class="fas fa-plus mr-2"></i> Đơn mới
+          </button>
+          <button type="button" class="btn btn-primary" id="btnPrintInvoice">
+            <i class="fas fa-print mr-2"></i> In hóa đơn
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Config -->
+    <script src="../../js/core/config.js"></script>
+
+    <!-- POS Scripts -->
+    <script src="../../assets/js/pos.js"></script>
+  </body>
+</html>

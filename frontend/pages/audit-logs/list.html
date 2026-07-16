@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nhật ký hệ thống - SuperMarket Mini</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="../../assets/css/main.css">
+    <style>
+        .main-content { margin-left: 0 !important; padding: var(--spacing-4) !important; width: 100% !important; background: #f8fafc; }
+        .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-6); flex-wrap: wrap; gap: 16px; }
+        
+        .filter-section { background: white; padding: 16px; border-radius: 12px; box-shadow: var(--shadow-sm); margin-bottom: 24px; display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+        
+        .audit-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+        .stat-mini-card { background: white; padding: 16px; border-radius: 12px; box-shadow: var(--shadow-sm); display: flex; align-items: center; gap: 12px; }
+        .stat-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+        
+        .action-badge { padding: 4px 8px; border-radius: 6px; font-weight: 600; font-size: 11px; text-transform: uppercase; }
+        .action-create { background: #ecfdf5; color: #059669; }
+        .action-update { background: #eff6ff; color: #2563eb; }
+        .action-delete { background: #fef2f2; color: #dc2626; }
+        .action-login { background: #fff7ed; color: #ea580c; }
+        .action-other { background: #f3f4f6; color: #4b5563; }
+
+        .modal { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); z-index: 10000; align-items: center; justify-content: center; }
+        .modal.show { display: flex; }
+        .modal-content { background: white; width: 100%; max-width: 800px; border-radius: 16px; box-shadow: var(--shadow-xl); overflow: hidden; }
+        .modal-header { padding: 16px 20px; border-bottom: 1px solid var(--gray-200); display: flex; justify-content: space-between; align-items: center; }
+        .modal-body { padding: 20px; max-height: 80vh; overflow-y: auto; }
+        
+        .diff-container { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .diff-box { background: #f8fafc; border-radius: 8px; padding: 12px; border: 1px solid var(--gray-200); }
+        .diff-title { font-weight: 700; font-size: 12px; text-transform: uppercase; color: var(--gray-500); margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+        pre { white-space: pre-wrap; word-break: break-all; font-family: 'Courier New', Courier, monospace; font-size: 13px; color: var(--gray-800); }
+        
+        .pagination { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--gray-100); }
+    </style>
+</head>
+<body>
+    <main class="main-content">
+        <div class="page-content">
+            <div class="page-header">
+                <div>
+                    <h2 class="card-title">Nhật ký hệ thống (Audit Logs)</h2>
+                    <p class="text-muted" style="font-size: 14px;">Theo dõi mọi thay đổi dữ liệu và hoạt động của người dùng</p>
+                </div>
+                <button class="btn btn-secondary" id="btnCleanup" style="color: #dc2626; border-color: #fee2e2; background: #fef2f2;">
+                    <i class="fas fa-broom"></i> Dọn dẹp nhật ký cũ
+                </button>
+            </div>
+
+            <!-- Stats Summary -->
+            <div class="audit-stats" id="statsSummary">
+                <div class="stat-mini-card">
+                    <div class="stat-icon" style="background: #eff6ff; color: #3b82f6;"><i class="fas fa-list-ul"></i></div>
+                    <div>
+                        <div class="text-muted" style="font-size: 12px;">Tổng nhật ký</div>
+                        <div class="font-bold" id="statTotal">0</div>
+                    </div>
+                </div>
+                <div class="stat-mini-card">
+                    <div class="stat-icon" style="background: #ecfdf5; color: #10b981;"><i class="fas fa-calendar-day"></i></div>
+                    <div>
+                        <div class="text-muted" style="font-size: 12px;">Hôm nay</div>
+                        <div class="font-bold" id="statToday">0</div>
+                    </div>
+                </div>
+                <div class="stat-mini-card">
+                    <div class="stat-icon" style="background: #fff7ed; color: #f59e0b;"><i class="fas fa-history"></i></div>
+                    <div>
+                        <div class="text-muted" style="font-size: 12px;">7 ngày qua</div>
+                        <div class="font-bold" id="stat7Days">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="filter-section">
+                <div class="form-group" style="margin-bottom: 0; width: 180px;">
+                    <label class="form-label">Người dùng</label>
+                    <select id="filterUser" class="form-input">
+                        <option value="">Tất cả nhân viên</option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom: 0; width: 150px;">
+                    <label class="form-label">Hành động</label>
+                    <select id="filterAction" class="form-input">
+                        <option value="">Tất cả</option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom: 0; width: 150px;">
+                    <label class="form-label">Bảng dữ liệu</label>
+                    <select id="filterTable" class="form-input">
+                        <option value="">Tất cả</option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom: 0; width: 140px;">
+                    <label class="form-label">Từ ngày</label>
+                    <input type="date" id="fromDate" class="form-input">
+                </div>
+                <div class="form-group" style="margin-bottom: 0; width: 140px;">
+                    <label class="form-label">Đến ngày</label>
+                    <input type="date" id="toDate" class="form-input">
+                </div>
+                <button id="btnFilter" class="btn btn-primary">
+                    <i class="fas fa-search"></i> Lọc
+                </button>
+            </div>
+
+            <div class="card">
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Thời gian</th>
+                                <th>Người thực hiện</th>
+                                <th>Hành động</th>
+                                <th>Đối tượng</th>
+                                <th>ID bản ghi</th>
+                                <th>Địa chỉ IP</th>
+                                <th class="text-center">Chi tiết</th>
+                            </tr>
+                        </thead>
+                        <tbody id="auditLogTableBody">
+                            <tr><td colspan="7" class="text-center" style="padding: 40px;"><i class="fas fa-spinner fa-spin"></i> Đang tải nhật ký...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="pagination">
+                    <div class="text-muted text-sm" id="pageInfo">Hiển thị 0 - 0 của 0 bản ghi</div>
+                    <div class="flex gap-2">
+                        <button id="btnPrev" class="btn btn-secondary btn-sm" disabled><i class="fas fa-chevron-left"></i></button>
+                        <button id="btnNext" class="btn btn-secondary btn-sm" disabled><i class="fas fa-chevron-right"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal Chi tiết Nhật ký -->
+    <div class="modal" id="logModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Chi tiết thay đổi dữ liệu</h3>
+                <button class="btn-close" id="btnCloseModal"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <div style="margin-bottom: 24px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; background: #f1f5f9; padding: 16px; border-radius: 12px;">
+                    <div>
+                        <div class="text-muted text-xs uppercase font-bold">Người thực hiện</div>
+                        <div id="detailUser" class="font-medium">-</div>
+                    </div>
+                    <div>
+                        <div class="text-muted text-xs uppercase font-bold">Hành động & Bảng</div>
+                        <div id="detailAction" class="font-medium">-</div>
+                    </div>
+                    <div>
+                        <div class="text-muted text-xs uppercase font-bold">Thời gian</div>
+                        <div id="detailTime" class="font-medium">-</div>
+                    </div>
+                </div>
+
+                <div class="diff-container">
+                    <div class="diff-box">
+                        <div class="diff-title"><i class="fas fa-history"></i> Dữ liệu cũ (Before)</div>
+                        <pre id="oldValue">N/A</pre>
+                    </div>
+                    <div class="diff-box">
+                        <div class="diff-title" style="color: #059669;"><i class="fas fa-check-circle"></i> Dữ liệu mới (After)</div>
+                        <pre id="newValue">N/A</pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../../js/core/config.js"></script>
+    <script type="module" src="../../js/pages/audit-logs.js"></script>
+</body>
+</html>

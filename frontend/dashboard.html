@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard - SuperMarket Mini</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Font Awesome -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Main CSS -->
+    <link rel="stylesheet" href="./assets/css/main.css" />
+    <!-- Dashboard CSS -->
+    <link rel="stylesheet" href="./assets/css/dashboard.css" />
+  </head>
+  <body>
+    <div class="app-layout">
+      <!-- Sidebar -->
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+          <a href="./dashboard.html" class="sidebar-brand">
+            <i class="fas fa-store"></i> <span>SuperMarket</span>
+          </a>
+        </div>
+        <nav class="sidebar-nav">
+          <!-- Dashboard -->
+          <div class="nav-item active" data-menu="dashboard">
+            <a href="./dashboard.html" class="nav-link">
+              <i class="fas fa-chart-pie"></i> <span>Dashboard</span>
+            </a>
+          </div>
+          <!-- Divider -->
+          <div class="nav-divider"></div>
+          <!-- POS / Bán hàng -->
+          <div class="nav-item" data-menu="pos">
+            <a href="#" onclick="loadPage('./pages/pos/index.html')" class="nav-link highlight">
+              <i class="fas fa-cash-register"></i> <span>POS - Bán hàng</span>
+            </a>
+          </div>
+          <!-- Divider -->
+          <div class="nav-divider"></div>
+          <!-- Products -->
+          <div class="nav-item" data-menu="products">
+            <a href="#" onclick="loadPage('./pages/products/list.html')" class="nav-link">
+              <i class="fas fa-box"></i> <span>Sản phẩm</span>
+              <i class="fas fa-chevron-right submenu-arrow"></i>
+            </a>
+            <div class="submenu">
+              <a href="#" onclick="loadPage('./pages/products/list.html')" class="submenu-link"
+                >Danh sách</a
+              >
+              <a href="#" onclick="loadPage('./pages/products/create.html')" class="submenu-link"
+                >Thêm mới</a
+              >
+            </div>
+          </div>
+          <!-- Categories -->
+          <div class="nav-item" data-menu="categories">
+            <a href="#" onclick="loadPage('./pages/categories/list.html')" class="nav-link">
+              <i class="fas fa-tags"></i> <span>Danh mục</span>
+            </a>
+          </div>          <!-- Inventory -->
+          <div class="nav-item" data-menu="inventory">
+            <a href="#" onclick="loadPage('./pages/inventory/list.html')" class="nav-link">
+              <i class="fas fa-boxes-stacked"></i> <span>Tồn kho</span>
+              <i class="fas fa-chevron-right submenu-arrow"></i>
+            </a>
+            <div class="submenu">
+              <a href="./pages/inventory/list.html" class="submenu-link"
+                >Danh sách tồn kho</a
+              >
+              <a href="./pages/inventory/adjust.html" class="submenu-link"
+                >Điều chỉnh</a
+              >
+              <a href="./pages/inventory/low-stock.html" class="submenu-link"
+                >Sắp hết hàng</a
+              >
+            </div>
+          </div>
+          <!-- Customers -->
+          <div class="nav-item" data-menu="customers">
+            <a href="#" onclick="loadPage('./pages/customers/list.html')" class="nav-link">
+              <i class="fas fa-users"></i> <span>Khách hàng</span>
+            </a>
+          </div>
+          <!-- Suppliers -->
+          <div class="nav-item" data-menu="suppliers">
+            <a href="#" onclick="loadPage('./pages/suppliers/list.html')" class="nav-link">
+              <i class="fas fa-truck"></i> <span>Nhà cung cấp</span>
+            </a>
+          </div>
+          <!-- Invoices -->
+          <div class="nav-item" data-menu="invoices">
+            <a href="#" onclick="loadPage('./pages/invoices/list.html')" class="nav-link">
+              <i class="fas fa-file-invoice"></i> <span>Hóa đơn</span>
+            </a>
+          </div>
+          <!-- Purchase Orders -->
+          <div class="nav-item" data-menu="purchase-orders">
+            <a href="#" onclick="loadPage('./pages/purchase-orders/list.html')" class="nav-link">
+              <i class="fas fa-cart-plus"></i> <span>Đơn đặt hàng</span>
+            </a>
+          </div>
+          <!-- Divider -->
+          <div class="nav-divider"></div>
+          <!-- Shifts -->
+          <div class="nav-item" data-menu="shifts">
+            <a href="#" onclick="loadPage('./pages/shifts/list.html')" class="nav-link">
+              <i class="fas fa-clock"></i> <span>Ca làm việc</span>
+            </a>
+          </div>
+          <!-- Reports -->
+          <div class="nav-item" data-menu="reports">
+            <a href="#" onclick="loadPage('./pages/reports/index.html')" class="nav-link">
+              <i class="fas fa-chart-bar"></i> <span>Báo cáo</span>
+              <i class="fas fa-chevron-right submenu-arrow"></i>
+            </a>
+            <div class="submenu">
+              <a href="#" onclick="loadPage('./pages/reports/sales.html')" class="submenu-link"
+                >Doanh thu</a
+              >
+              <a href="#" onclick="loadPage('./pages/reports/products.html')" class="submenu-link"
+                >Sản phẩm</a
+              >
+              <a href="#" onclick="loadPage('./pages/reports/inventory.html')" class="submenu-link"
+                >Tồn kho</a
+              >
+            </div>
+          </div>
+          <!-- Divider -->
+          <div class="nav-divider"></div>
+          <!-- Users -->
+          <div class="nav-item" data-menu="users">
+            <a href="#" onclick="loadPage('./pages/users/list.html')" class="nav-link">
+              <i class="fas fa-user-cog"></i> <span>Người dùng</span>
+              <i class="fas fa-chevron-right submenu-arrow"></i>
+            </a>
+            <div class="submenu">
+              <a href="#" onclick="loadPage('./pages/users/list.html')" class="submenu-link"
+                >Danh sách</a
+              >
+              <a href="./pages/roles/list.html" class="submenu-link">Vai trò</a>
+            </div>
+          </div>
+          <!-- Settings -->
+          <div class="nav-item" data-menu="settings">
+            <a href="#" onclick="loadPage('./pages/settings/index.html')" class="nav-link">
+              <i class="fas fa-cog"></i> <span>Cài đặt</span>
+            </a>
+          </div>
+          <!-- Payment Accounts -->
+          <div class="nav-item" data-menu="payment-accounts">
+            <a href="#" onclick="loadPage('./pages/payment-accounts/list.html')" class="nav-link">
+              <i class="fas fa-university"></i> <span>Tài khoản QR</span>
+            </a>
+          </div>
+          <!-- Audit Logs -->
+          <div class="nav-item" data-menu="audit-logs">
+            <a href="#" onclick="loadPage('./pages/audit-logs/list.html')" class="nav-link">
+              <i class="fas fa-clipboard-list"></i> <span>Nhật ký</span>
+            </a>
+          </div>
+          
+          <!-- QR Logs -->
+          <div class="nav-item" data-menu="qr-logs">
+            <a href="#" onclick="loadPage('./pages/qr-logs/list.html')" class="nav-link">
+              <i class="fas fa-qrcode"></i> <span>QR Payment</span>
+            </a>
+          </div>
+        </nav>
+      </aside>
+      <!-- Main Content -->
+      <main class="main-content">
+        <!-- Header -->
+        <header class="app-header">
+          <div class="header-left">
+            <button class="sidebar-toggle" id="sidebarToggle">
+              <i class="fas fa-bars"></i>
+            </button>
+            <h1 class="page-title">Dashboard</h1>
+          </div>
+          <div class="header-right">
+            <!-- Notifications -->
+            <div class="header-icon" id="notificationBtn">
+              <i class="fas fa-bell"></i>
+              <span class="badge" id="notificationBadge">3</span>
+            </div>
+            <!-- User Menu -->
+            <div class="user-menu" id="userMenu">
+              <div class="user-info" id="userInfo">
+                <div class="user-avatar"><i class="fas fa-user"></i></div>
+                <div class="user-details">
+                  <span class="user-name" id="userName">Loading...</span>
+                  <span class="user-role" id="userRole">Loading...</span>
+                </div>
+              </div>
+              <div class="dropdown-menu" id="userDropdown">
+                <a href="./pages/users/profile.html" class="dropdown-item">
+                  <i class="fas fa-user-circle"></i> <span>Hồ sơ</span>
+                </a>
+                <a href="./pages/settings/index.html" class="dropdown-item">
+                  <i class="fas fa-cog"></i> <span>Cài đặt</span>
+                </a>
+                <div class="dropdown-divider"></div>
+                <a href="#" class="dropdown-item text-danger" id="logoutBtn">
+                  <i class="fas fa-sign-out-alt"></i> <span>Đăng xuất</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </header>
+        <!-- Page Content -->
+        <!-- 🔥 CONTENT CHỈ CÒN IFRAME -->
+        <div class="page-content" style="height: calc(100vh - 80px);">
+            <iframe id="mainFrame"
+                    src="./dashboard-content.html"
+                    style="width:100%; height:100%; border:none;">
+            </iframe>
+        </div>
+          </div>
+        </div>
+      </main>
+    </div>
+    <!-- Script -->
+    <script>
+        function loadPage(url) {
+        document.getElementById('mainFrame').src = url;
+            }
+    </script>
+    <!-- Config -->
+    <script src="./js/core/config.js"></script>
+    <!-- Dashboard Scripts -->
+    <script src="./assets/js/dashboard.js"></script>
+     <script src="./assets/js/pos.js"></script>
+  </body>
+</html>

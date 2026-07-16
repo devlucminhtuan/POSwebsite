@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quản lý nhà cung cấp - SuperMarket Mini</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Font Awesome -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+
+    <!-- Main CSS -->
+    <link rel="stylesheet" href="../../assets/css/main.css" />
+
+    <style>
+      /* Fix for Iframe: Remove sidebar space */
+      /* ====== GLOBAL ====== */
+      /* ===== GLOBAL ===== */
+      .main-content {
+        margin-left: 0 !important;
+        padding: 24px !important;
+        min-height: 100vh;
+        background: #f1f5f9;
+        font-family: "Inter", sans-serif;
+      }
+
+      /* ===== HEADER ===== */
+      .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        background: #ffffff;
+        padding: 20px 24px;
+        border-radius: 14px;
+        border: 1px solid #e2e8f0;
+      }
+
+      .page-header p {
+        margin-top: 4px;
+      }
+
+      /* ===== FILTER ===== */
+      .filter-card {
+        margin-bottom: 20px;
+        background: #ffffff;
+        border-radius: 14px;
+        border: 1px solid #e2e8f0;
+      }
+
+      .filter-grid {
+        display: flex;
+        height: 100px;
+        grid-template-columns: 2fr 1fr auto;
+        gap: 14px;
+        align-items: end;
+        justify-content: space-between;
+      }
+
+      /* ===== INPUT ===== */
+      .form-control {
+        width: 100%;
+        padding: 10px 14px;
+        border-radius: 10px;
+        border: 1px solid #cbd5e1;
+        font-size: 14px;
+        transition: 0.2s;
+      }
+
+      .form-control:focus {
+        border-color: var(--primary-500);
+        box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.15);
+      }
+
+      /* ===== TABLE WRAPPER ===== */
+      .table-container {
+        background: #ffffff;
+        border-radius: 14px;
+        border: 1px solid #e2e8f0;
+        overflow: hidden;
+      }
+
+      /* ===== TABLE ===== */
+      .table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      /* HEADER TABLE */
+      .table thead th {
+        background: #f8fafc;
+        padding: 12px 14px;
+        font-size: 12px;
+        text-transform: uppercase;
+        color: #64748b;
+        border-bottom: 1px solid #e2e8f0;
+      }
+
+      /* BODY TABLE */
+      .table td {
+        padding: 14px;
+        border-bottom: 1px solid #f1f5f9;
+        font-size: 14px;
+      }
+
+      /* HOVER ROW */
+      .table tbody tr:hover td {
+        background: #f9fbff;
+      }
+
+      /* ===== CONTACT ===== */
+      .phone-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--primary-600);
+        font-weight: 500;
+      }
+
+      .email-text {
+        color: #64748b;
+        font-size: 13px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      /* ===== BADGE ===== */
+      .badge-active {
+        background: #dcfce7;
+        color: #166534;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .badge-inactive {
+        background: #fee2e2;
+        color: #991b1b;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      /* ===== BUTTON ICON ===== */
+      .btn-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        border: 1px solid #e2e8f0;
+        background: #fff;
+        color: #64748b;
+        transition: 0.2s;
+      }
+
+      .btn-icon:hover {
+        background: #f1f5f9;
+        color: var(--primary-600);
+      }
+
+      .btn-icon.btn-delete:hover {
+        color: #ef4444;
+        background: #fff1f2;
+        border-color: #fecaca;
+      }
+
+      /* ===== PAGINATION ===== */
+      #pagination button {
+        padding: 6px 12px;
+        border-radius: 8px;
+        border: 1px solid #e2e8f0;
+        background: #fff;
+      }
+
+      #pagination button:hover {
+        background: #f1f5f9;
+      }
+
+      /* ===== MODAL ===== */
+      .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(3px);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .modal.show {
+        display: flex;
+      }
+
+      .modal-content {
+        background: white;
+        border-radius: 14px;
+        width: 100%;
+        max-width: 600px;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        animation: fadeIn 0.25s ease;
+      }
+
+      @keyframes fadeIn {
+        from {
+          transform: translateY(8px);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      .modal-header,
+      .modal-footer {
+        padding: 16px 20px;
+      }
+
+      .modal-body {
+        padding: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="main-content">
+      <div class="page-header">
+        <div>
+          <h1 class="text-2xl font-bold text-gray-900">Nhà cung cấp</h1>
+          <p class="text-gray-500 mt-1">
+            Quản lý mạng lưới đối tác cung cấp sản phẩm
+          </p>
+        </div>
+        <button
+          id="btnAddSupplier"
+          class="btn btn-primary"
+          style="display: none; padding: 0.75rem 1.5rem; border-radius: 12px"
+        >
+          <i class="fas fa-plus mr-2"></i> Thêm nhà cung cấp mới
+        </button>
+      </div>
+
+      <!-- Filters -->
+      <div class="card filter-card p-6">
+        <div class="filter-grid">
+          <div class="form-group mb-0">
+            <label style="margin-left: 20px">Tìm kiếm thông minh</label>
+            <div style="position: relative; width: 300px">
+              <i
+                class="fas fa-search"
+                style="
+                  position: absolute;
+                  left: 33px;
+                  top: 50%;
+                  transform: translateY(-50%);
+                  color: #94a3b8;
+                "
+              ></i>
+              <input
+                type="text"
+                id="searchKeyword"
+                class="form-control"
+                placeholder="Tên, số điện thoại hoặc email..."
+                style="padding-left: 45px; width: 100%; margin-left: 20px"
+              />
+            </div>
+          </div>
+          <div class="form-group mb-0">
+            <label>Trạng thái đối tác</label>
+            <select id="filterStatus" class="form-control">
+              <option value="all">Tất cả trạng thái</option>
+              <option value="true" selected>Đang hoạt động</option>
+              <option value="false">Ngừng hoạt động</option>
+            </select>
+          </div>
+          <div
+            class="flex gap-3"
+            style="margin-bottom: 19px; margin-right: 20px"
+          >
+            <button
+              id="btnSearch"
+              class="btn btn-secondary"
+              style="flex: 1; border-radius: 10px"
+            >
+              <i class="fas fa-filter mr-2"></i> Áp dụng
+            </button>
+            <button
+              id="btnReset"
+              class="btn btn-outline"
+              style="border-radius: 10px"
+              title="Làm mới"
+            >
+              <i class="fas fa-undo"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Table Container -->
+      <div class="table-container">
+        <div class="table-responsive">
+          <table class="table">
+            <thead>
+              <tr>
+                <th width="80">Mã NCC</th>
+                <th>Thông tin nhà cung cấp</th>
+                <th>Số điện thoại</th>
+                <th>Email liên hệ</th>
+                <th>Địa chỉ</th>
+                <th width="140" class="text-center">Trạng thái</th>
+                <th width="120" class="text-center">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="supplierTableBody">
+              <!-- Dữ liệu sẽ được load tại đây -->
+              <tr>
+                <td colspan="7" class="text-center py-20">
+                  <div class="flex flex-col items-center">
+                    <div class="mb-4">
+                      <i
+                        class="fas fa-circle-notch fa-spin text-4xl text-primary-500"
+                      ></i>
+                    </div>
+                    <span class="text-gray-500 font-medium"
+                      >Đang tải danh sách nhà cung cấp...</span
+                    >
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pagination -->
+        <div
+          class="p-6 bg-gray-50 border-t border-gray-100 flex justify-between items-center"
+        >
+          <div
+            class="text-sm font-medium text-gray-600"
+            style="margin-left: 20px"
+          >
+            Đang hiển thị
+            <span id="currentCount" class="text-primary-600">0</span> /
+            <span id="totalCount">0</span> đối tác
+          </div>
+          <div class="flex gap-2" id="pagination">
+            <!-- Các nút phân trang -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add/Edit Modal -->
+    <div id="supplierModal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 id="modalTitle" class="text-xl font-bold text-gray-900">
+            Thêm nhà cung cấp mới
+          </h3>
+          <button
+            class="btn-close modal-close"
+            style="
+              background: none;
+              border: none;
+              font-size: 1.25rem;
+              color: #94a3b8;
+              cursor: pointer;
+            "
+          >
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <form id="supplierForm">
+          <input type="hidden" id="supplierId" />
+          <div class="modal-body">
+            <div class="form-group mb-6">
+              <label for="name"
+                >Tên nhà cung cấp <span class="text-danger">*</span></label
+              >
+              <input
+                type="text"
+                id="name"
+                class="form-control"
+                required
+                placeholder="Ví dụ: Công ty TNHH Thực phẩm ABC"
+              />
+            </div>
+
+            <div class="grid grid-cols-2 gap-6 mb-6">
+              <div class="form-group">
+                <label for="phone">Số điện thoại</label>
+                <input
+                  type="text"
+                  id="phone"
+                  class="form-control"
+                  placeholder="Nhập số điện thoại"
+                />
+              </div>
+              <div class="form-group">
+                <label for="email">Email</label>
+                <input
+                  type="email"
+                  id="email"
+                  class="form-control"
+                  placeholder="example@domain.com"
+                />
+              </div>
+            </div>
+
+            <div class="form-group mb-6">
+              <label for="address">Địa chỉ trụ sở</label>
+              <textarea
+                id="address"
+                class="form-control"
+                rows="3"
+                placeholder="Số nhà, tên đường, phường/xã, quận/huyện..."
+              ></textarea>
+            </div>
+
+            <div class="form-group" id="statusGroup" style="display: none">
+              <label
+                class="flex items-center gap-3 cursor-pointer p-4 bg-gray-50 rounded-xl border border-dashed border-gray-300"
+              >
+                <input
+                  type="checkbox"
+                  id="isActive"
+                  checked
+                  style="width: 1.25rem; height: 1.25rem; border-radius: 6px"
+                />
+                <span class="font-medium text-gray-700"
+                  >Kích hoạt tài khoản đối tác</span
+                >
+              </label>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-outline modal-close"
+              style="padding: 0.75rem 1.5rem; border-radius: 10px"
+            >
+              Hủy bỏ
+            </button>
+            <button
+              type="submit"
+              class="btn btn-primary"
+              style="padding: 0.75rem 2rem; border-radius: 10px"
+            >
+              <i class="fas fa-save mr-2"></i> Lưu dữ liệu
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="../../js/core/config.js" type="module"></script>
+    <script src="../../js/utils.js" type="module"></script>
+    <script src="../../js/api/base.api.js" type="module"></script>
+    <script src="../../js/pages/suppliers.js" type="module"></script>
+  </body>
+</html>

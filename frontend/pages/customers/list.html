@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý khách hàng - SuperMarket Mini</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <!-- Main CSS -->
+    <link rel="stylesheet" href="../../assets/css/main.css">
+    <style>
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-6);
+        }
+        .search-box {
+            position: relative;
+            width: 300px;
+        }
+        .search-box i {
+            position: absolute;
+            left: var(--spacing-3);
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray-400);
+        }
+        .search-box input {
+            padding-left: var(--spacing-10);
+        }
+        .table-container {
+            background: white;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+        }
+        .pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--spacing-4);
+            border-top: 1px solid var(--gray-200);
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: white;
+            padding: var(--spacing-6);
+            border-radius: var(--radius-xl);
+            width: 500px;
+            max-width: 90%;
+            box-shadow: var(--shadow-xl);
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-4);
+            border-bottom: 1px solid var(--gray-200);
+            padding-bottom: var(--spacing-3);
+        }
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray-500);
+        }
+        .btn-action {
+            padding: var(--spacing-2);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+        }
+        .btn-edit { color: var(--primary); background: var(--primary-light); }
+        .btn-delete { color: var(--danger); background: #fee2e2; }
+        .btn-history { color: var(--info); background: #e0f2fe; }
+        .loyalty-badge {
+            background: #fef3c7;
+            color: #92400e;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: var(--font-size-xs);
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body style="background: var(--gray-50); padding: var(--spacing-6);">
+    <div class="page-header">
+        <div>
+            <h1 style="font-size: 1.5rem; font-weight: 700; color: var(--gray-900);">Quản lý khách hàng</h1>
+            <p style="color: var(--gray-500); font-size: var(--font-size-sm);">Xem và quản lý thông tin khách hàng thành viên</p>
+        </div>
+        <button class="btn btn-primary" id="btnAddCustomer">
+            <i class="fas fa-plus"></i> Thêm khách hàng
+        </button>
+    </div>
+
+    <div class="table-container">
+        <div style="padding: var(--spacing-4); border-bottom: 1px solid var(--gray-200); display: flex; justify-content: space-between;">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="txtSearch" class="form-input" placeholder="Tìm tên hoặc số điện thoại...">
+            </div>
+            <button class="btn btn-secondary" id="btnRefresh">
+                <i class="fas fa-sync-alt"></i> Làm mới
+            </button>
+        </div>
+
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Họ và tên</th>
+                    <th>Số điện thoại</th>
+                    <th>Email</th>
+                    <th>Điểm tích lũy</th>
+                    <th>Ngày tham gia</th>
+                    <th style="text-align: right;">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody id="customerTableBody">
+                <!-- Dữ liệu sẽ được nạp bằng JS -->
+                <tr>
+                    <td colspan="6" style="text-align: center; padding: var(--spacing-10);">
+                        <i class="fas fa-spinner fa-spin"></i> Đang tải dữ liệu...
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="pagination">
+            <div style="color: var(--gray-500); font-size: var(--font-size-sm);">
+                Hiển thị <span id="startRange">0</span> - <span id="endRange">0</span> trong tổng số <span id="totalCount">0</span> khách hàng
+            </div>
+            <div style="display: flex; gap: var(--spacing-2);" id="paginationButtons">
+                <!-- Nút phân trang sẽ được tạo bằng JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Thêm/Sửa Khách hàng -->
+    <div class="modal" id="customerModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Thêm khách hàng mới</h3>
+                <button class="modal-close" id="btnCloseModal">&times;</button>
+            </div>
+            <form id="customerForm">
+                <input type="hidden" id="customerId">
+                <div class="form-group">
+                    <label class="form-label form-label-required">Họ và tên</label>
+                    <input type="text" id="fullName" class="form-input" required placeholder="Nguyễn Văn A">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Số điện thoại</label>
+                    <input type="tel" id="phone" class="form-input" placeholder="0123456789">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" id="email" class="form-input" placeholder="example@gmail.com">
+                </div>
+                <div style="display: flex; justify-content: flex-end; gap: var(--spacing-3); margin-top: var(--spacing-6);">
+                    <button type="button" class="btn btn-secondary" id="btnCancel">Hủy</button>
+                    <button type="submit" class="btn btn-primary" id="btnSave">Lưu thông tin</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Lịch sử mua hàng -->
+    <div class="modal" id="historyModal">
+        <div class="modal-content" style="width: 800px;">
+            <div class="modal-header">
+                <h3>Lịch sử mua hàng: <span id="historyCustomerName"></span></h3>
+                <button class="modal-close" id="btnCloseHistory">&times;</button>
+            </div>
+            <div style="margin-bottom: var(--spacing-4); font-weight: 600;">
+                Tổng chi tiêu: <span id="totalSpent" class="text-primary">0₫</span>
+            </div>
+            <div style="max-height: 400px; overflow-y: auto;">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Mã HĐ</th>
+                            <th>Ngày lập</th>
+                            <th>Tổng tiền</th>
+                            <th>Thanh toán</th>
+                            <th>Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyTableBody">
+                        <!-- Nạp bằng JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Utils & API scripts -->
+    <script src="../../js/utils.js"></script>
+    <script src="../../js/core/config.js"></script>
+    <script type="module" src="../../js/pages/customers.js"></script>
+    
+    <!-- Inline fallback for non-module support if needed -->
+    <script type="module">
+        import { init } from '../../js/pages/customers.js';
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

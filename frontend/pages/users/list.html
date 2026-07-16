@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý người dùng - SuperMarket Mini</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="../../assets/css/main.css">
+    <style>
+        .main-content { margin-left: 0 !important; padding: var(--spacing-4) !important; width: 100% !important; background: #f8fafc; }
+        .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-6); flex-wrap: wrap; gap: 16px; }
+        
+        .modal { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); z-index: 10000; align-items: center; justify-content: center; }
+        .modal.show { display: flex; }
+        .modal-content { background: white; width: 100%; max-width: 500px; border-radius: 16px; box-shadow: var(--shadow-xl); overflow: hidden; }
+        .modal-header { padding: 16px 20px; border-bottom: 1px solid var(--gray-200); display: flex; justify-content: space-between; align-items: center; }
+        .modal-body { padding: 20px; max-height: 80vh; overflow-y: auto; }
+        .modal-footer { padding: 16px 20px; border-top: 1px solid var(--gray-200); display: flex; justify-content: flex-end; gap: 10px; }
+
+        .filter-section { background: white; padding: 16px; border-radius: 12px; box-shadow: var(--shadow-sm); margin-bottom: 24px; display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+        
+        .status-active { color: #10b981; background: #ecfdf5; padding: 4px 8px; border-radius: 6px; font-weight: 500; font-size: 12px; }
+        .status-inactive { color: #ef4444; background: #fef2f2; padding: 4px 8px; border-radius: 6px; font-weight: 500; font-size: 12px; }
+    </style>
+</head>
+<body>
+    <main class="main-content">
+        <div class="page-content">
+            <div class="page-header">
+                <div>
+                    <h2 class="card-title">Quản lý người dùng</h2>
+                    <p class="text-muted" style="font-size: 14px;">Quản lý tài khoản và phân quyền nhân viên</p>
+                </div>
+                <button class="btn btn-primary" id="btnAddUser">
+                    <i class="fas fa-plus"></i> Thêm người dùng
+                </button>
+            </div>
+
+            <!-- Filters -->
+            <div class="filter-section">
+                <div class="form-group" style="margin-bottom: 0; flex: 1; min-width: 200px;">
+                    <label class="form-label">Tìm kiếm</label>
+                    <input type="text" id="searchKeyword" class="form-input" placeholder="Tên, tên đăng nhập, số điện thoại...">
+                </div>
+                <div class="form-group" style="margin-bottom: 0; width: 150px;">
+                    <label class="form-label">Vai trò</label>
+                    <select id="filterRole" class="form-input">
+                        <option value="">Tất cả</option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom: 0; width: 150px;">
+                    <label class="form-label">Trạng thái</label>
+                    <select id="filterStatus" class="form-input">
+                        <option value="all">Tất cả</option>
+                        <option value="true">Đang hoạt động</option>
+                        <option value="false">Đã khóa</option>
+                    </select>
+                </div>
+                <button id="btnResetFilter" class="btn btn-secondary">
+                    <i class="fas fa-undo"></i> Làm mới
+                </button>
+            </div>
+
+            <div class="card">
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Họ và tên</th>
+                                <th>Tên đăng nhập</th>
+                                <th>Vai trò</th>
+                                <th>Số điện thoại</th>
+                                <th class="text-center">Trạng thái</th>
+                                <th>Đăng nhập cuối</th>
+                                <th class="text-center">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="userTableBody">
+                            <tr><td colspan="7" class="text-center" style="padding: 40px;"><i class="fas fa-spinner fa-spin"></i> Đang tải...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal Thêm/Sửa Người dùng -->
+    <div class="modal" id="userModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Thêm người dùng mới</h3>
+                <button class="btn-close" id="btnCloseModal"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="userForm">
+                <div class="modal-body">
+                    <input type="hidden" id="userId">
+                    <div class="form-group">
+                        <label class="form-label form-label-required">Họ và tên</label>
+                        <input type="text" id="fullName" class="form-input" required placeholder="Nhập họ và tên nhân viên">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label form-label-required">Tên đăng nhập</label>
+                        <input type="text" id="username" class="form-input" required placeholder="Nhập tên đăng nhập">
+                    </div>
+                    <div id="passwordField" class="form-group">
+                        <label class="form-label form-label-required">Mật khẩu</label>
+                        <input type="password" id="password" class="form-input" placeholder="Nhập mật khẩu">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label form-label-required">Vai trò</label>
+                        <select id="role" class="form-input" required>
+                            <option value="">-- Chọn vai trò --</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Số điện thoại</label>
+                        <input type="text" id="phone" class="form-input" placeholder="Số điện thoại liên lạc">
+                    </div>
+                    <div class="form-group" id="isActiveGroup">
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" id="isActive" checked>
+                            <span class="text-sm">Đang hoạt động</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="btnCancelModal">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Lưu thông tin</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="../../js/core/config.js"></script>
+    <script type="module" src="../../js/pages/users.js"></script>
+</body>
+</html>

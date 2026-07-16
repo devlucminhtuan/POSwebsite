@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tài khoản thanh toán QR - SuperMarket Mini</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="../../assets/css/main.css">
+    <style>
+        .main-content { margin-left: 0 !important; padding: var(--spacing-4) !important; width: 100% !important; background: #f8fafc; }
+        .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-6); }
+        
+        .modal { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); z-index: 10000; align-items: center; justify-content: center; }
+        .modal.show { display: flex; }
+        .modal-content { background: white; width: 100%; max-width: 600px; border-radius: 16px; box-shadow: var(--shadow-xl); overflow: hidden; }
+        .modal-header { padding: 16px 20px; border-bottom: 1px solid var(--gray-200); display: flex; justify-content: space-between; align-items: center; }
+        .modal-body { padding: 20px; max-height: 80vh; overflow-y: auto; }
+        .modal-footer { padding: 16px 20px; border-top: 1px solid var(--gray-200); display: flex; justify-content: flex-end; gap: 10px; }
+
+        .account-card { background: white; border-radius: 12px; padding: 20px; box-shadow: var(--shadow-sm); border: 1px solid var(--gray-200); transition: all 0.2s; position: relative; }
+        .account-card:hover { border-color: var(--primary-color); transform: translateY(-2px); }
+        .account-card.is-default { border: 2px solid var(--primary-color); background: #eff6ff; }
+        
+        .bank-logo { width: 48px; height: 48px; background: var(--gray-100); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 20px; color: var(--gray-400); }
+        .default-badge { position: absolute; top: 12px; right: 12px; background: var(--primary-color); color: white; padding: 2px 8px; border-radius: 12px; font-size: 10px; font-weight: 700; text-transform: uppercase; }
+        
+        .grid-accounts { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+        
+        .status-badge { font-size: 11px; padding: 2px 8px; border-radius: 6px; font-weight: 600; }
+        .status-active { background: #ecfdf5; color: #059669; }
+        .status-inactive { background: #f3f4f6; color: #4b5563; }
+    </style>
+</head>
+<body>
+    <main class="main-content">
+        <div class="page-content">
+            <div class="page-header">
+                <div>
+                    <h2 class="card-title">Tài khoản thanh toán QR</h2>
+                    <p class="text-muted" style="font-size: 14px;">Cấu hình tài khoản ngân hàng để nhận thanh toán VietQR tại POS</p>
+                </div>
+                <button class="btn btn-primary" id="btnAddAccount">
+                    <i class="fas fa-plus"></i> Thêm tài khoản
+                </button>
+            </div>
+
+            <div id="accountsGrid" class="grid-accounts">
+                <!-- Data will be loaded here -->
+            </div>
+            
+            <div id="emptyState" style="display: none; text-align: center; padding: 60px 20px;">
+                <i class="fas fa-university" style="font-size: 64px; color: var(--gray-200); margin-bottom: 20px;"></i>
+                <h3 class="text-lg font-bold">Chưa có tài khoản nào</h3>
+                <p class="text-muted">Vui lòng thêm ít nhất một tài khoản để sử dụng tính năng thanh toán QR.</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal Form -->
+    <div class="modal" id="accountModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Thêm tài khoản thanh toán</h3>
+                <button class="btn-close" id="btnCloseModal"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="accountForm">
+                <div class="modal-body">
+                    <input type="hidden" id="accountId">
+                    
+                    <div class="form-group">
+                        <label class="form-label form-label-required">Tên gợi nhớ (VD: TK Chính)</label>
+                        <input type="text" id="accountName" class="form-input" required placeholder="Nhập tên dễ nhớ">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="form-group">
+                            <label class="form-label form-label-required">Ngân hàng</label>
+                            <select id="bankSelect" class="form-input" required>
+                                <option value="">-- Chọn ngân hàng --</option>
+                            </select>
+                            <input type="hidden" id="bankName">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Mã ngân hàng (Bank Code)</label>
+                            <input type="text" id="bankCode" class="form-input" placeholder="VD: VCB" readonly style="background: #f1f5f9;">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="form-group">
+                            <label class="form-label form-label-required">Số tài khoản</label>
+                            <input type="text" id="accountNumber" class="form-input" required placeholder="Nhập số tài khoản">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Mã BIN (6 chữ số)</label>
+                            <input type="text" id="bankBin" class="form-input" maxlength="6" placeholder="VD: 970436">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label form-label-required">Tên chủ tài khoản (Không dấu)</label>
+                        <input type="text" id="accountHolderName" class="form-input" required placeholder="VD: NGUYEN VAN A">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Ghi chú</label>
+                        <textarea id="description" class="form-textarea" rows="2"></textarea>
+                    </div>
+
+                    <div class="flex flex-col gap-2">
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" id="isDefault">
+                            <span class="text-sm">Đặt làm tài khoản mặc định để thanh toán</span>
+                        </label>
+                        <label id="activeToggle" class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" id="isActive" checked>
+                            <span class="text-sm">Đang hoạt động</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="btnCancelModal">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Lưu thông tin</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="../../js/core/config.js"></script>
+    <script type="module" src="../../js/pages/payment-accounts.js"></script>
+</body>
+</html>

@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+     <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Font Awesome -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Main CSS -->
+    <link rel="stylesheet" href="./assets/css/main.css" />
+    <!-- Dashboard CSS -->
+    <link rel="stylesheet" href="./assets/css/dashboard.css" />
+  </head>
+  <body>
+    <div class="page-content">
+          <!-- KPI Cards -->
+          <div class="kpi-grid">
+            <!-- Revenue -->
+            <div class="kpi-card fade-in" style="animation-delay: 0.1s">
+              <div class="kpi-header">
+                <div class="kpi-icon blue">
+                  <i class="fas fa-dollar-sign"></i>
+                </div>
+                <span class="kpi-trend up">
+                  <i class="fas fa-arrow-up"></i>
+                  12.5%
+                </span>
+              </div>
+              <div class="kpi-value" id="kpiRevenue">
+                <span
+                  class="skeleton skeleton-text"
+                  style="width: 150px; height: 40px"
+                ></span>
+              </div>
+              <div class="kpi-label">Doanh thu hôm nay</div>
+              <div class="kpi-footer">
+                <i class="fas fa-clock"></i>
+                <span>Cập nhật thời gian thực</span>
+              </div>
+            </div>
+
+            <!-- Products -->
+            <div class="kpi-card fade-in" style="animation-delay: 0.2s">
+              <div class="kpi-header">
+                <div class="kpi-icon green">
+                  <i class="fas fa-box"></i>
+                </div>
+                <span class="kpi-trend up">
+                  <i class="fas fa-arrow-up"></i>
+                  8.2%
+                </span>
+              </div>
+              <div class="kpi-value" id="kpiProducts">
+                <span
+                  class="skeleton skeleton-text"
+                  style="width: 100px; height: 40px"
+                ></span>
+              </div>
+              <div class="kpi-label">Tổng sản phẩm</div>
+              <div class="kpi-footer">
+                <i class="fas fa-clock"></i>
+                <span>Cập nhật thời gian thực</span>
+              </div>
+            </div>
+
+            <!-- Inventory -->
+            <div class="kpi-card fade-in" style="animation-delay: 0.3s">
+              <div class="kpi-header">
+                <div class="kpi-icon orange">
+                  <i class="fas fa-boxes-stacked"></i>
+                </div>
+                <span class="kpi-trend down">
+                  <i class="fas fa-arrow-down"></i>
+                  3.1%
+                </span>
+              </div>
+              <div class="kpi-value" id="kpiInventory">
+                <span
+                  class="skeleton skeleton-text"
+                  style="width: 120px; height: 40px"
+                ></span>
+              </div>
+              <div class="kpi-label">Tồn kho</div>
+              <div class="kpi-footer">
+                <i class="fas fa-clock"></i>
+                <span>Cập nhật thời gian thực</span>
+              </div>
+            </div>
+
+            <!-- Invoices -->
+            <div class="kpi-card fade-in" style="animation-delay: 0.4s">
+              <div class="kpi-header">
+                <div class="kpi-icon red">
+                  <i class="fas fa-receipt"></i>
+</div>
+                <span class="kpi-trend up">
+                  <i class="fas fa-arrow-up"></i>
+                  15.8%
+                </span>
+              </div>
+              <div class="kpi-value" id="kpiInvoices">
+                <span
+                  class="skeleton skeleton-text"
+                  style="width: 80px; height: 40px"
+                ></span>
+              </div>
+              <div class="kpi-label">Hóa đơn hôm nay</div>
+              <div class="kpi-footer">
+                <i class="fas fa-clock"></i>
+                <span>Cập nhật thời gian thực</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dashboard Grid -->
+          <div class="dashboard-grid">
+            <!-- Revenue Chart -->
+            <div class="card chart-card fade-in" style="animation-delay: 0.5s">
+              <div class="card-header">
+                <h3 class="card-title">
+                  <i class="fas fa-chart-column text-primary"></i>
+                  Doanh thu 7 ngày qua
+                </h3>
+                <div class="card-actions">
+                  <button class="btn btn-sm btn-secondary" id="refreshChart">
+                    <i class="fas fa-sync-alt"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="chart-container">
+                  <canvas id="revenueChart"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <!-- Top Products -->
+            <div
+              class="card top-products-card fade-in"
+              style="animation-delay: 0.6s"
+            >
+              <div class="card-header">
+                <h3 class="card-title">
+                  <i class="fas fa-trophy text-warning"></i>
+                  Top sản phẩm bán chạy
+                </h3>
+                <a
+                  href="./pages/reports/products.html"
+                  class="btn btn-sm btn-secondary"
+                >
+                  Xem tất cả
+                </a>
+              </div>
+              <div class="card-body">
+                <div class="top-products-list" id="topProductsList">
+                  <!-- Loading skeleton -->
+                  <div class="top-product-item skeleton-row">
+                    <div class="product-rank">1</div>
+                    <div class="product-info">
+                      <div
+                        class="skeleton skeleton-text"
+                        style="width: 60%"
+                      ></div>
+                    </div>
+                    <div
+                      class="skeleton skeleton-text"
+                      style="width: 80px"
+                    ></div>
+                  </div>
+                  <div class="top-product-item skeleton-row">
+                    <div class="product-rank">2</div>
+                    <div class="product-info">
+                      <div
+                        class="skeleton skeleton-text"
+style="width: 50%"
+                      ></div>
+                    </div>
+                    <div
+                      class="skeleton skeleton-text"
+                      style="width: 60px"
+                    ></div>
+                  </div>
+                  <div class="top-product-item skeleton-row">
+                    <div class="product-rank">3</div>
+                    <div class="product-info">
+                      <div
+                        class="skeleton skeleton-text"
+                        style="width: 70%"
+                      ></div>
+                    </div>
+                    <div
+                      class="skeleton skeleton-text"
+                      style="width: 70px"
+                    ></div>
+                  </div>
+                  <div class="top-product-item skeleton-row">
+                    <div class="product-rank">4</div>
+                    <div class="product-info">
+                      <div
+                        class="skeleton skeleton-text"
+                        style="width: 45%"
+                      ></div>
+                    </div>
+                    <div
+                      class="skeleton skeleton-text"
+                      style="width: 50px"
+                    ></div>
+                  </div>
+                  <div class="top-product-item skeleton-row">
+                    <div class="product-rank">5</div>
+                    <div class="product-info">
+                      <div
+                        class="skeleton skeleton-text"
+                        style="width: 55%"
+                      ></div>
+                    </div>
+                    <div
+                      class="skeleton skeleton-text"
+                      style="width: 65px"
+                    ></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+    </script>
+    <!-- Config -->
+    <script src="./js/core/config.js"></script>
+    <!-- Dashboard Scripts -->
+    <script src="./assets/js/dashboard.js"></script>
+  </body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý danh mục - SuperMarket Mini</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="../../assets/css/main.css">
+    <style>
+      .main-content { margin-left: 0 !important; padding: var(--spacing-4) !important; width: 100% !important; background: #f8fafc; }
+      .page-content { padding: 0 !important; }
+      .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-6); }
+      
+      .modal { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); z-index: 10000; align-items: center; justify-content: center; }
+      .modal.show { display: flex; }
+      .modal-content { background: white; width: 100%; max-width: 450px; border-radius: 16px; box-shadow: var(--shadow-xl); overflow: hidden; }
+      .modal-header { padding: 16px 20px; border-bottom: 1px solid var(--gray-200); display: flex; justify-content: space-between; align-items: center; }
+      .modal-body { padding: 20px; }
+      .modal-footer { padding: 16px 20px; border-top: 1px solid var(--gray-200); display: flex; justify-content: flex-end; gap: 10px; }
+    </style>
+</head>
+<body>
+    <main class="main-content">
+        <div class="page-content">
+            <div class="page-header">
+                <div>
+                    <h2 class="card-title">Quản lý danh mục sản phẩm</h2>
+                    <p class="text-muted" style="font-size: 14px;">Phân loại sản phẩm để quản lý dễ dàng hơn</p>
+                </div>
+                <button class="btn btn-primary" id="btnAddCategory">
+                    <i class="fas fa-plus"></i> Thêm danh mục
+                </button>
+            </div>
+
+            <div class="card">
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Tên danh mục</th>
+                                <th>Mô tả</th>
+                                <th class="text-center">Số lượng SP</th>
+                                <th class="text-center">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="categoryTableBody">
+                            <tr><td colspan="5" class="text-center" style="padding: 40px;"><i class="fas fa-spinner fa-spin"></i> Đang tải...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal Thêm/Sửa Danh mục -->
+    <div class="modal" id="categoryModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Thêm danh mục mới</h3>
+                <button class="btn-close" id="btnCloseModal"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="categoryForm">
+                <div class="modal-body">
+                    <input type="hidden" id="categoryId">
+                    <div class="form-group">
+                        <label class="form-label form-label-required">Tên danh mục</label>
+                        <input type="text" id="categoryName" class="form-input" required placeholder="VD: Nước giải khát, Thực phẩm...">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Mô tả</label>
+                        <textarea id="categoryDescription" class="form-textarea" rows="3" placeholder="Thông tin chi tiết về danh mục..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="btnCancelModal">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Lưu danh mục</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="../../js/core/config.js"></script>
+    <script type="module" src="../../js/pages/categories.js"></script>
+</body>
+</html>

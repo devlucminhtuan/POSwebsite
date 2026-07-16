@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý tồn kho - SuperMarket Mini</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="../../assets/css/main.css">
+    <style>
+      .main-content { margin-left: 0 !important; padding: var(--spacing-4) !important; width: 100% !important; background: #f8fafc; }
+      .page-content { padding: 0 !important; }
+      
+      /* Summary Cards */
+      .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: var(--spacing-4);
+        margin-bottom: var(--spacing-6);
+      }
+      .stat-card {
+        background: white;
+        padding: var(--spacing-4);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-sm);
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-4);
+        border: 1px solid var(--gray-100);
+      }
+      .stat-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+      }
+      .stat-info h3 { font-size: 20px; font-weight: 700; color: var(--gray-900); margin-bottom: 2px; }
+      .stat-info p { font-size: 13px; color: var(--gray-500); font-weight: 500; }
+
+      /* Filters */
+      .filter-row {
+        display: flex;
+        gap: var(--spacing-3);
+        margin-bottom: var(--spacing-4);
+        flex-wrap: wrap;
+      }
+      .filter-input { max-width: 300px; flex: 1; }
+      .filter-select { width: 180px; }
+
+      /* Modal Polished */
+      .modal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.5);
+        z-index: 10000;
+        align-items: center;
+        justify-content: center;
+      }
+      .modal.show { display: flex; }
+      .modal-content {
+        background: white;
+        width: 100%;
+        max-width: 500px;
+        border-radius: 20px;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        overflow: hidden;
+      }
+      .modal-header { padding: 20px 24px; border-bottom: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center; }
+      .modal-body { padding: 24px; }
+      .modal-footer { padding: 16px 24px; background: #f8fafc; border-top: 1px solid #f1f5f9; display: flex; gap: 12px; justify-content: flex-end; }
+      
+      .adjust-type-selector {
+        display: flex;
+        background: #f1f5f9;
+        padding: 4px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+      }
+      .adjust-type-btn {
+        flex: 1;
+        padding: 8px;
+        border: none;
+        background: transparent;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 13px;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      .adjust-type-btn.active { background: white; color: var(--primary); box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+
+      /* Action Buttons */
+      .btn-edit {
+        width: 32px;
+        height: 32px;
+        border-radius: 6px;
+        border: 1px solid #e2e8f0;
+        background: white;
+        color: #64748b;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .btn-edit:hover {
+        background: #f1f5f9;
+        color: var(--primary);
+        border-color: var(--primary);
+      }
+      .text-muted { color: #64748b; }
+      .font-medium { font-weight: 500; }
+    </style>
+</head>
+<body>
+    <main class="main-content">
+        <div class="page-content">
+            <!-- Thống kê nhanh -->
+            <div class="summary-grid">
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: #eff6ff; color: #3b82f6;"><i class="fas fa-boxes"></i></div>
+                    <div class="stat-info"><h3 id="statTotalItems">0</h3><p>Mặt hàng</p></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: #fff7ed; color: #f97316;"><i class="fas fa-exclamation-triangle"></i></div>
+                    <div class="stat-info"><h3 id="statLowStock">0</h3><p>Sắp hết hàng</p></div>
+                </div>
+                <div class="stat-card" style="border-left: 4px solid #ef4444;">
+                    <div class="stat-icon" style="background: #fef2f2; color: #ef4444;"><i class="fas fa-times-circle"></i></div>
+                    <div class="stat-info"><h3 id="statOutOfStock">0</h3><p>Hết hàng</p></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: #f0fdf4; color: #22c55e;"><i class="fas fa-layer-group"></i></div>
+                    <div class="stat-info"><h3 id="statTotalQty">0</h3><p>Tổng tồn kho</p></div>
+                </div>
+            </div>
+
+            <!-- Bảng dữ liệu -->
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h2 class="card-title">Chi tiết hàng tồn kho</h2>
+                    </div>
+                    <div class="filter-row" style="margin-bottom: 0;">
+                        <input type="text" id="searchKeyword" class="form-input filter-input" placeholder="Tìm tên, mã vạch...">
+                        <select id="filterStatus" class="form-select filter-select">
+                            <option value="all">Tất cả trạng thái</option>
+                            <option value="low">Sắp hết hàng</option>
+                            <option value="out">Đã hết hàng</option>
+                        </select>
+                        <button class="btn btn-secondary" id="btnReset" title="Làm mớI"><i class="fas fa-sync-alt"></i></button>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Barcode</th>
+                                <th>Sản phẩm</th>
+                                <th class="text-center">Số lượng</th>
+                                <th class="text-center">Min</th>
+                                <th class="text-center">Max</th>
+                                <th>Cập nhật cuối</th>
+                                <th class="text-center">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventoryTableBody">
+                            <tr><td colspan="7" class="text-center" style="padding: 40px;"><i class="fas fa-spinner fa-spin"></i> Đang tải...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal Điều chỉnh (Nhập/Xuất/Kiểm) -->
+    <div class="modal" id="adjustModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Điều chỉnh tồn kho</h3>
+                <button class="btn-close" onclick="closeModal('adjustModal')"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="adjustForm">
+                <div class="modal-body">
+                    <div class="adjust-type-selector">
+                        <button type="button" class="adjust-type-btn active" data-type="IN">NHẬP THÊM</button>
+                        <button type="button" class="adjust-type-btn" data-type="OUT">XUẤT KHO</button>
+                        <button type="button" class="adjust-type-btn" data-type="ADJUST">KIỂM KHO</button>
+                    </div>
+                    <input type="hidden" id="adjustProductId">
+                    <div class="form-group">
+                        <label class="form-label">Sản phẩm</label>
+                        <input type="text" id="adjustProductName" class="form-input" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Số lượng hiện tại: <span id="currentStock" style="font-weight: 700; color: var(--primary);">0</span></label>
+                        <input type="number" id="adjustQuantity" class="form-input" placeholder="Nhập số lượng..." required min="1">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Ghi chú / Lý do</label>
+                        <textarea id="adjustNote" class="form-textarea" rows="2" placeholder="VD: Nhập hàng mới, Hàng bị hỏng..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('adjustModal')">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Xác nhận cập nhật</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Cài đặt định mức -->
+    <div class="modal" id="thresholdModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Cài đặt định mức tồn kho</h3>
+                <button class="btn-close" onclick="closeModal('thresholdModal')"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="thresholdForm">
+                <div class="modal-body">
+                    <input type="hidden" id="thresholdInventoryId">
+                    <div class="form-group">
+                        <label class="form-label">Tên sản phẩm</label>
+                        <input type="text" id="thresholdProductName" class="form-input" readonly>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                        <div class="form-group">
+                            <label class="form-label">Tồn tối thiểu (Min)</label>
+                            <input type="number" id="minQty" class="form-input" required min="0">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Tồn tối đa (Max)</label>
+                            <input type="number" id="maxQty" class="form-input" required min="1">
+                        </div>
+                    </div>
+                    <p class="text-muted" style="font-size: 12px; margin-top: 10px;">* Hệ thống sẽ cảnh báo khi số lượng thực tế thấp hơn mức Min.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('thresholdModal')">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Lưu cài đặt</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="../../js/core/config.js"></script>
+    <script type="module" src="../../js/pages/inventory.js"></script>
+</body>
+</html>

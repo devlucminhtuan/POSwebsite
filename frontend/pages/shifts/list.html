@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quản lý ca làm việc - SuperMarket Mini</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="../../assets/css/main.css" />
+    <style>
+      .main-content {
+        margin-left: 0 !important;
+        padding: 24px !important;
+        min-height: 100vh;
+        background: #f1f5f9;
+        font-family: "Inter", sans-serif;
+      }
+      .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        background: #ffffff;
+        padding: 20px 24px;
+        border-radius: 14px;
+        border: 1px solid #e2e8f0;
+      }
+      .filter-card {
+        margin-bottom: 20px;
+        background: #ffffff;
+        border-radius: 14px;
+        border: 1px solid #e2e8f0;
+        padding: 24px;
+      }
+      .filter-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 16px;
+        align-items: end;
+      }
+      .form-control {
+        width: 100%;
+        padding: 10px 14px;
+        border-radius: 10px;
+        border: 1px solid #cbd5e1;
+        font-size: 14px;
+      }
+
+      .table-container {
+        background: #ffffff;
+        border-radius: 14px;
+        border: 1px solid #e2e8f0;
+        overflow: hidden;
+      }
+      .table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      .table thead th {
+        background: #f8fafc;
+        padding: 12px 14px;
+        font-size: 12px;
+        text-transform: uppercase;
+        color: #64748b;
+        border-bottom: 1px solid #e2e8f0;
+        text-align: left;
+      }
+      .table td {
+        padding: 14px;
+        border-bottom: 1px solid #f1f5f9;
+        font-size: 14px;
+      }
+      .table tbody tr:hover td {
+        background: #f9fbff;
+        cursor: pointer;
+      }
+
+      .badge {
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .badge-open {
+        background: #dcfce7;
+        color: #166534;
+      }
+      .badge-closed {
+        background: #f1f5f9;
+        color: #475569;
+      }
+
+      /* Modal Styles */
+      .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+      }
+      .modal.show {
+        display: flex;
+      }
+      .modal-content {
+        background: white;
+        border-radius: 14px;
+        width: 100%;
+        max-width: 700px;
+        max-height: 90vh;
+        overflow-y: auto;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+      }
+      .modal-header,
+      .modal-footer {
+        padding: 16px 24px;
+        border-bottom: 1px solid #f1f5f9;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .modal-footer {
+        border-bottom: none;
+        border-top: 1px solid #f1f5f9;
+        justify-content: flex-end;
+        gap: 12px;
+      }
+      .modal-body {
+        padding: 24px;
+      }
+
+      .report-section {
+        margin-bottom: 24px;
+      }
+      .report-title {
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+        margin-bottom: 20px;
+      }
+      .stat-card {
+        background: #f8fafc;
+        padding: 16px;
+        border-radius: 12px;
+        border: 1px solid #e2e8f0;
+      }
+      .stat-label {
+        font-size: 12px;
+        color: #64748b;
+        margin-bottom: 4px;
+      }
+      .stat-value {
+        font-size: 18px;
+        font-weight: 700;
+        color: #1e293b;
+      }
+
+      .summary-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+      .summary-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 0;
+        border-bottom: 1px solid #f1f5f9;
+        font-size: 14px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="main-content">
+      <div class="page-header">
+        <div>
+          <h1 class="text-2xl font-bold text-gray-900">Quản lý Ca làm việc</h1>
+          <p class="text-gray-500 mt-1">
+            Theo dõi dòng tiền và hiệu suất thu ngân
+          </p>
+        </div>
+        <div class="flex gap-2">
+          <button
+            id="btnOpenShift"
+            class="btn btn-primary"
+            style="display: none"
+          >
+            <i class="fas fa-play mr-2"></i> Mở ca mới
+          </button>
+          <button
+            id="btnCloseShift"
+            class="btn btn-danger"
+            style="display: none"
+          >
+            <i class="fas fa-stop mr-2"></i> Đóng ca hiện tại
+          </button>
+        </div>
+      </div>
+
+      <!-- Filters -->
+      <div class="filter-card">
+        <div class="filter-grid">
+          <div class="form-group">
+            <label>Trạng thái</label>
+            <select id="filterStatus" class="form-control">
+              <option value="all">Tất cả</option>
+              <option value="OPEN">Đang mở</option>
+              <option value="CLOSED">Đã đóng</option>
+            </select>
+          </div>
+          <div id="cashierFilterBox" class="form-group" style="display: none">
+            <label>Thu ngân</label>
+            <select id="filterCashier" class="form-control">
+              <option value="">Tất cả thu ngân</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Từ ngày</label>
+            <input type="date" id="filterFromDate" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label>Đến ngày</label>
+            <input type="date" id="filterToDate" class="form-control" />
+          </div>
+          <div class="flex gap-2" style="margin-bottom: 20px">
+            <button id="btnSearch" class="btn btn-primary" style="flex: 1">
+              <i class="fas fa-search"></i>
+            </button>
+            <button id="btnReset" class="btn btn-outline" title="Làm mới">
+              <i class="fas fa-undo"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="table-container">
+        <table class="table">
+          <thead>
+            <tr>
+              <th width="60">ID</th>
+              <th>Thu ngân</th>
+              <th>Bắt đầu</th>
+              <th>Kết thúc</th>
+              <th class="text-right">Tiền đầu ca</th>
+              <th class="text-right">Doanh thu</th>
+              <th class="text-right">Số hóa đơn</th>
+              <th class="text-center">Trạng thái</th>
+            </tr>
+          </thead>
+          <tbody id="shiftTableBody">
+            <tr>
+              <td colspan="8" class="text-center py-10">Đang tải dữ liệu...</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="p-4 border-t flex justify-between items-center">
+          <div class="text-sm text-gray-500" style="margin-left: 20px">
+            Hiển thị <span id="currentCount">0</span> ca làm việc
+          </div>
+          <div id="pagination" class="flex gap-2"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Open Shift Modal -->
+    <div id="openShiftModal" class="modal">
+      <div class="modal-content" style="max-width: 450px">
+        <div class="modal-header">
+          <h3 class="text-xl font-bold text-gray-900">Mở ca làm việc mới</h3>
+          <button class="modal-close"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+          <div
+            id="openShiftCashierBox"
+            class="form-group mb-4"
+            style="display: none"
+          >
+            <label class="block text-sm font-medium text-gray-700 mb-1"
+              >Nhân viên vào ca</label
+            >
+            <select id="openCashierId" class="form-control">
+              <option value="">-- Chọn nhân viên --</option>
+            </select>
+          </div>
+          <div class="form-group mb-4">
+            <label class="block text-sm font-medium text-gray-700 mb-1"
+              >Số tiền đầu ca (Tiền mặt)
+              <span class="text-red-500">*</span></label
+            >
+            <input
+              type="number"
+              id="openingCash"
+              class="form-control text-lg font-bold"
+              value="0"
+              step="1000"
+            />
+            <p class="text-xs text-gray-500 mt-1">
+              Nhập số tiền mặt thực tế có trong ngăn kéo đựng tiền.
+            </p>
+          </div>
+          <div class="form-group">
+            <label class="block text-sm font-medium text-gray-700 mb-1"
+              >Ghi chú</label
+            >
+            <textarea
+              id="openNote"
+              class="form-control"
+              rows="2"
+              placeholder="Nhập ghi chú (nếu có)"
+            ></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline modal-close">
+            Hủy bỏ
+          </button>
+          <button type="button" id="btnConfirmOpen" class="btn btn-primary">
+            Bắt đầu ca làm việc
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Close Shift Modal -->
+    <div id="closeShiftModal" class="modal">
+      <div class="modal-content" style="max-width: 450px">
+        <div class="modal-header">
+          <h3 class="text-xl font-bold text-gray-900">Kết thúc ca làm việc</h3>
+          <button class="modal-close"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+          <div
+            class="bg-yellow-50 p-4 rounded-lg mb-4 text-sm text-yellow-800 border border-yellow-200"
+          >
+            <i class="fas fa-info-circle mr-2"></i> Vui lòng kiểm kê tiền mặt
+            trước khi đóng ca.
+          </div>
+          <div class="form-group mb-4">
+            <label class="block text-sm font-medium text-gray-700 mb-1"
+              >Số tiền cuối ca (Tiền mặt thực tế)
+              <span class="text-red-500">*</span></label
+            >
+            <input
+              type="number"
+              id="closingCash"
+              class="form-control text-lg font-bold"
+              value="0"
+              step="1000"
+            />
+          </div>
+          <div class="form-group">
+            <label class="block text-sm font-medium text-gray-700 mb-1"
+              >Ghi chú kết ca</label
+            >
+            <textarea
+              id="closeNote"
+              class="form-control"
+              rows="2"
+              placeholder="Ghi nhận các chênh lệch hoặc sự cố trong ca"
+            ></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline modal-close">Hủy</button>
+          <button type="button" id="btnConfirmClose" class="btn btn-danger">
+            Xác nhận đóng ca
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Shift Report Modal -->
+    <div id="reportModal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 class="text-xl font-bold text-gray-900">
+            Báo cáo kết thúc ca làm việc
+          </h3>
+          <button class="modal-close"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body" id="reportContent">
+          <!-- Content populated by JS -->
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline modal-close">
+            Đóng
+          </button>
+          <button type="button" id="btnPrintReport" class="btn btn-primary">
+            <i class="fas fa-print mr-2"></i> In báo cáo
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="../../js/core/config.js" type="module"></script>
+    <script src="../../js/utils.js" type="module"></script>
+    <script src="../../js/pages/shifts.js" type="module"></script>
+  </body>
+</html>

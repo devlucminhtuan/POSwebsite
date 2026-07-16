@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Báo cáo thống kê - SuperMarket Mini</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="../../assets/css/main.css" />
+    <style>
+      .main-content {
+        margin-left: 0 !important;
+        padding: var(--spacing-4) !important;
+        width: 100% !important;
+        background: #f8fafc;
+      }
+      .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: var(--spacing-6);
+        flex-wrap: wrap;
+        gap: 16px;
+      }
+
+      .report-tabs {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 24px;
+        border-bottom: 1px solid var(--gray-200);
+        padding-bottom: 8px;
+        overflow-x: auto;
+      }
+      .tab-item {
+        padding: 10px 20px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 500;
+        color: var(--gray-600);
+        transition: all 0.2s;
+        white-space: nowrap;
+      }
+      .tab-item:hover {
+        background: var(--gray-100);
+      }
+      .tab-item.active {
+        background: var(--primary-color);
+        color: rgb(33, 211, 51);
+      }
+
+      .filter-section {
+        background: white;
+        padding: 16px;
+        border-radius: 12px;
+        box-shadow: var(--shadow-sm);
+        margin-bottom: 24px;
+        display: flex;
+        align-items: flex-end;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 16px;
+        margin-bottom: 24px;
+      }
+      .stat-card {
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: var(--shadow-sm);
+        border-left: 4px solid var(--primary-color);
+      }
+      .stat-label {
+        font-size: 14px;
+        color: var(--gray-500);
+        margin-bottom: 8px;
+      }
+      .stat-value {
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--gray-900);
+      }
+
+      .report-content {
+        display: none;
+      }
+      .report-content.active {
+        display: block;
+      }
+
+      .badge-low-stock {
+        background: #fee2e2;
+        color: #dc2626;
+        padding: 4px 8px;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="main-content">
+      <div class="page-content">
+        <div class="page-header">
+          <div>
+            <h2 class="card-title">Báo cáo & Thống kê</h2>
+            <p class="text-muted" style="font-size: 14px">
+              Theo dõi hiệu quả kinh doanh của cửa hàng
+            </p>
+          </div>
+        </div>
+
+        <div class="report-tabs">
+          <div class="tab-item active" data-report="sales">Doanh thu</div>
+          <div class="tab-item" data-report="products">Sản phẩm bán chạy</div>
+          <div class="tab-item" data-report="categories">Theo danh mục</div>
+          <div class="tab-item" data-report="inventory">Tồn kho</div>
+          <div class="tab-item" data-report="customers">Khách hàng</div>
+        </div>
+
+        <!-- Filters -->
+        <div id="filterSection" class="filter-section">
+          <div class="form-group" style="margin-bottom: 0">
+            <label class="form-label">Từ ngày</label>
+            <input type="date" id="fromDate" class="form-input" />
+          </div>
+          <div class="form-group" style="margin-bottom: 0">
+            <label class="form-label">Đến ngày</label>
+            <input type="date" id="toDate" class="form-input" />
+          </div>
+          <div
+            id="monthYearFilter"
+            class="form-group"
+            style="margin-bottom: 0; display: none"
+          >
+            <label class="form-label">Năm</label>
+            <select id="reportYear" class="form-input">
+              <!-- Will be populated by JS -->
+            </select>
+          </div>
+          <button id="btnFilter" class="btn btn-primary">
+            <i class="fas fa-sync-alt"></i> Tải báo cáo
+          </button>
+          <button
+            id="btnExport"
+            class="btn btn-success"
+            style="background-color: #10b981; color: white"
+          >
+            <i class="fas fa-file-excel"></i> Xuất Excel
+          </button>
+        </div>
+
+        <!-- Report: Sales -->
+        <div id="salesReport" class="report-content active">
+          <div class="stats-grid" id="salesStats">
+            <div class="stat-card">
+              <div class="stat-label">Tổng doanh thu</div>
+              <div class="stat-value" id="totalSales">0đ</div>
+            </div>
+            <div class="stat-card" style="border-left-color: #10b981">
+              <div class="stat-label">Số hóa đơn</div>
+              <div class="stat-value" id="totalInvoices">0</div>
+            </div>
+            <div class="stat-card" style="border-left-color: #f59e0b">
+              <div class="stat-label">Tổng chiết khấu</div>
+              <div class="stat-value" id="totalDiscount">0đ</div>
+            </div>
+            <div class="stat-card" style="border-left-color: #6366f1">
+              <div class="stat-label">TB mỗi hóa đơn</div>
+              <div class="stat-value" id="avgOrderValue">0đ</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div
+              class="card-header"
+              style="
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+              "
+            >
+              <h3 class="card-title">Chi tiết doanh thu</h3>
+              <select id="salesType" class="form-input" style="width: auto">
+                <option value="daily">Theo ngày</option>
+                <option value="monthly">Theo tháng</option>
+              </select>
+            </div>
+            <div class="table-container">
+              <table class="data-table">
+                <thead id="salesTableHead">
+                  <!-- Will be populated by JS -->
+                </thead>
+                <tbody id="salesTableBody">
+                  <!-- Will be populated by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Report: Products -->
+        <div id="productsReport" class="report-content">
+          <div class="card">
+            <h3 class="card-title" style="margin-bottom: 20px">
+              Top sản phẩm bán chạy
+            </h3>
+            <div class="table-container">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Sản phẩm</th>
+                    <th class="text-center">Số lượng bán</th>
+                    <th class="text-right">Doanh thu</th>
+                    <th class="text-right">Giá bán TB</th>
+                  </tr>
+                </thead>
+                <tbody id="productsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Report: Categories -->
+        <div id="categoriesReport" class="report-content">
+          <div class="card">
+            <h3 class="card-title" style="margin-bottom: 20px">
+              Doanh thu theo danh mục
+            </h3>
+            <div class="table-container">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Danh mục</th>
+                    <th class="text-center">Số SP đã bán</th>
+                    <th class="text-center">Số lượng bán</th>
+                    <th class="text-right">Doanh thu</th>
+                  </tr>
+                </thead>
+                <tbody id="categoriesTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Report: Inventory -->
+        <div id="inventoryReport" class="report-content">
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-label">Tổng số sản phẩm</div>
+              <div class="stat-value" id="invTotalProducts">0</div>
+            </div>
+            <div class="stat-card" style="border-left-color: #10b981">
+              <div class="stat-label">Tổng giá trị tồn kho</div>
+              <div class="stat-value" id="invTotalValue">0đ</div>
+            </div>
+            <div class="stat-card" style="border-left-color: #ef4444">
+              <div class="stat-label">Sản phẩm sắp hết hàng</div>
+              <div class="stat-value" id="invLowStockCount">0</div>
+            </div>
+            <div class="stat-card" style="border-left-color: #991b1b">
+              <div class="stat-label">Sản phẩm đã hết hàng</div>
+              <div class="stat-value" id="invOutOfStockCount">0</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title" style="margin-bottom: 20px">
+              Cảnh báo sản phẩm sắp hết hàng
+            </h3>
+            <div class="table-container">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Sản phẩm</th>
+                    <th class="text-center">Tồn hiện tại</th>
+                    <th class="text-center">Định mức tối thiểu</th>
+                    <th class="text-center">Trạng thái</th>
+                  </tr>
+                </thead>
+                <tbody id="lowStockTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Report: Customers -->
+        <div id="customersReport" class="report-content">
+          <div class="card">
+            <h3 class="card-title" style="margin-bottom: 20px">
+              Top khách hàng
+            </h3>
+            <div class="table-container">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Khách hàng</th>
+                    <th>Số điện thoại</th>
+                    <th class="text-center">Số hóa đơn</th>
+                    <th class="text-right">Tổng chi tiêu</th>
+                    <th class="text-right">Giá trị TB/HĐ</th>
+                  </tr>
+                </thead>
+                <tbody id="customersTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script src="../../js/core/config.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script type="module" src="../../js/pages/reports.js"></script>
+  </body>
+</html>

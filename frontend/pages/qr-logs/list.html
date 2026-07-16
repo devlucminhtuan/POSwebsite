@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nhật ký QR Payment - SuperMarket Mini</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="../../assets/css/main.css">
+    <style>
+        .main-content { margin-left: 0 !important; padding: var(--spacing-4) !important; width: 100% !important; background: #f8fafc; }
+        .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-6); }
+        
+        .filter-section { background: white; padding: 16px; border-radius: 12px; box-shadow: var(--shadow-sm); margin-bottom: 24px; display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+        
+        .qr-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-bottom: 24px; }
+        .stat-card { background: white; padding: 20px; border-radius: 12px; box-shadow: var(--shadow-sm); border-left: 4px solid var(--primary-color); }
+        .stat-label { font-size: 13px; color: var(--gray-500); margin-bottom: 4px; }
+        .stat-value { font-size: 20px; font-weight: 700; color: var(--gray-900); }
+
+        .status-badge { font-size: 11px; padding: 4px 10px; border-radius: 20px; font-weight: 600; text-transform: uppercase; }
+        .status-confirmed { background: #ecfdf5; color: #059669; border: 1px solid #10b981; }
+        .status-pending { background: #fff7ed; color: #ea580c; border: 1px solid #f59e0b; }
+        .status-expired { background: #f3f4f6; color: #6b7280; border: 1px solid #9ca3af; }
+
+        .modal { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); z-index: 10000; align-items: center; justify-content: center; }
+        .modal.show { display: flex; }
+        .modal-content { background: white; width: 100%; max-width: 550px; border-radius: 16px; box-shadow: var(--shadow-xl); }
+        .modal-header { padding: 16px 20px; border-bottom: 1px solid var(--gray-200); display: flex; justify-content: space-between; align-items: center; }
+        .modal-body { padding: 20px; }
+        .modal-footer { padding: 16px 20px; border-top: 1px solid var(--gray-200); display: flex; justify-content: flex-end; gap: 10px; }
+
+        .pagination { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <main class="main-content">
+        <div class="page-content">
+            <div class="page-header">
+                <div>
+                    <h2 class="card-title">Nhật ký QR Payment</h2>
+                    <p class="text-muted" style="font-size: 14px;">Lịch sử tạo mã QR và trạng thái xác nhận thanh toán</p>
+                </div>
+            </div>
+
+            <!-- Summary Stats -->
+            <div class="qr-stats" id="statsArea" style="display: none;">
+                <div class="stat-card">
+                    <div class="stat-label">Tổng tiền xác nhận</div>
+                    <div class="stat-value" id="statTotalAmount">0đ</div>
+                </div>
+                <div class="stat-card" style="border-left-color: #10b981;">
+                    <div class="stat-label">Giao dịch thành công</div>
+                    <div class="stat-value" id="statTotalCount">0</div>
+                </div>
+                <div class="stat-card" style="border-left-color: #6366f1;">
+                    <div class="stat-label">Tài khoản nhận nhiều nhất</div>
+                    <div id="statTopAccount" class="stat-value" style="font-size: 16px;">-</div>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="filter-section">
+                <div class="form-group" style="margin-bottom: 0; width: 180px;">
+                    <label class="form-label">Nhân viên</label>
+                    <select id="filterUser" class="form-input">
+                        <option value="">Tất cả</option>
+                    </select>
+                </div>
+                <div id="accountFilterGroup" class="form-group" style="margin-bottom: 0; width: 180px;">
+                    <label class="form-label">Tài khoản nhận</label>
+                    <select id="filterAccount" class="form-input">
+                        <option value="">Tất cả tài khoản</option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom: 0; width: 140px;">
+                    <label class="form-label">Trạng thái</label>
+                    <select id="filterStatus" class="form-input">
+                        <option value="">Tất cả</option>
+                        <option value="true">Đã xác nhận</option>
+                        <option value="false">Chờ thanh toán</option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom: 0; width: 140px;">
+                    <label class="form-label">Từ ngày</label>
+                    <input type="date" id="fromDate" class="form-input">
+                </div>
+                <div class="form-group" style="margin-bottom: 0; width: 140px;">
+                    <label class="form-label">Đến ngày</label>
+                    <input type="date" id="toDate" class="form-input">
+                </div>
+                <button id="btnFilter" class="btn btn-primary">
+                    <i class="fas fa-search"></i> Lọc
+                </button>
+                <button id="btnReset" class="btn btn-secondary">
+                    <i class="fas fa-sync-alt"></i> Làm mới
+                </button>
+            </div>
+
+            <div class="card">
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Thời gian</th>
+                                <th>Nhân viên</th>
+                                <th>Tài khoản nhận</th>
+                                <th class="text-right">Số tiền</th>
+                                <th>Nội dung</th>
+                                <th class="text-center">Trạng thái</th>
+                                <th class="text-center">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="qrLogTableBody">
+                            <tr><td colspan="7" class="text-center" style="padding: 40px;"><i class="fas fa-spinner fa-spin"></i> Đang tải dữ liệu...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="pagination">
+                    <div class="text-muted text-sm" id="pageInfo">Hiển thị 0 - 0 của 0 bản ghi</div>
+                    <div class="flex gap-2">
+                        <button id="btnPrev" class="btn btn-secondary btn-sm" disabled><i class="fas fa-chevron-left"></i></button>
+                        <button id="btnNext" class="btn btn-secondary btn-sm" disabled><i class="fas fa-chevron-right"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal Confirm Payment -->
+    <div class="modal" id="confirmModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Xác nhận nhận tiền</h3>
+                <button class="btn-close" id="btnCloseModal"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="confirmForm">
+                <div class="modal-body">
+                    <input type="hidden" id="confirmLogId">
+                    <div class="p-4 mb-4 rounded-lg bg-blue-50 border border-blue-100">
+                        <div class="flex justify-between mb-2">
+                            <span class="text-sm text-gray-500">Số tiền:</span>
+                            <span id="confirmAmount" class="font-bold text-lg text-primary">0đ</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-sm text-gray-500">Nội dung:</span>
+                            <span id="confirmDesc" class="font-medium text-gray-900">-</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Mã tham chiếu ngân hàng (Reference Code)</label>
+                        <input type="text" id="refCode" class="form-input" placeholder="Nhập mã GD từ tin nhắn/app ngân hàng">
+                        <p class="text-xs text-muted mt-1">Nên nhập để dễ dàng đối soát sau này.</p>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Ghi chú thêm</label>
+                        <textarea id="note" class="form-textarea" rows="2" placeholder="Ví dụ: Khách chuyển nhầm, đã nhận đủ..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="btnCancelModal">Hủy bỏ</button>
+                    <button type="submit" class="btn btn-success" style="background-color: #10b981; color: white;">
+                        <i class="fas fa-check-double"></i> Xác nhận đã nhận tiền
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Detail -->
+    <div class="modal" id="detailModal">
+        <div class="modal-content" style="max-width: 600px;">
+            <div class="modal-header">
+                <h3>Chi tiết giao dịch QR</h3>
+                <button class="btn-close" id="btnCloseDetail"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body" id="detailBody">
+                <!-- Loaded by JS -->
+            </div>
+        </div>
+    </div>
+
+    <script src="../../js/core/config.js"></script>
+    <script type="module" src="../../js/pages/qr-logs.js"></script>
+</body>
+</html>
