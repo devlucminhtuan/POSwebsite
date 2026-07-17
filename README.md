@@ -1,384 +1,132 @@
-# SuperMarket Mini
+# SuperMarket Mini - Dự án Quản lý Siêu thị Mini
 
-SuperMarket Mini là một hệ thống quản lý siêu thị bán hàng đơn giản, bao gồm frontend web và backend API cho các chức năng như đăng nhập, quản lý sản phẩm, tồn kho, khách hàng, nhà cung cấp, hóa đơn, bán hàng POS, báo cáo và phân quyền người dùng.
+Dự án Website **SuperMarket Mini**! Đây là một dự án quản lý siêu thị đơn giản, làm quen với cách xây dựng và kết nối giữa giao diện Web (Frontend) và hệ thống xử lý dữ liệu bên dưới (Backend API).
 
-## 1. Tổng quan
+---
 
-- Frontend: HTML, CSS, JavaScript (giao diện web tĩnh)
-- Backend: ASP.NET Core Web API (.NET 8)
-- Cơ sở dữ liệu: SQL Server
-- Xác thực: JWT
-- Tài liệu API: Swagger / OpenAPI
+## 1. Giới thiệu dự án
 
-## 2. Tính năng chính
+Dự án này giúp quản lý các hoạt động cơ bản hàng ngày của một siêu thị mini, bao gồm các tính năng chính:
+* **Đăng nhập và phân quyền:** Đăng nhập hệ thống và phân chia chức năng theo các vai trò như Quản trị viên (Admin), Quản lý kho, Nhân viên bán hàng.
+* **Quản lý thông tin:** Thêm, sửa, xóa sản phẩm, danh mục hàng hóa, nhà cung cấp và thông tin khách hàng.
+* **Quản lý kho:** Theo dõi số lượng hàng hóa còn lại trong kho (tồn kho).
+* **Bán hàng tại quầy (POS):** Giao diện tính tiền nhanh, tạo hóa đơn và thanh toán qua mã QR.
+* **Lịch sử & Báo cáo:** Xem nhật ký hoạt động hệ thống và xem báo cáo doanh thu bán hàng.
 
-- Đăng nhập và phân quyền người dùng
-- Quản lý danh mục, sản phẩm, nhà cung cấp, khách hàng
-- Quản lý kho và tồn kho
-- Chức năng bán hàng POS
-- Quản lý hóa đơn và đơn đặt hàng
-- Nhật ký hoạt động và báo cáo
-- QR code / barcode liên quan đến sản phẩm và kho
+---
 
-## 3. Cấu trúc thư mục
+## 2. Công nghệ sử dụng
+
+Để dự án chạy được, chúng ta sử dụng các công nghệ rất phổ biến và dễ tiếp cận:
+* **Giao diện (Frontend):** Sử dụng các file HTML, CSS và JavaScript thuần (không sử dụng các thư viện hay framework phức tạp như React/Angular), giúp bạn dễ dàng đọc hiểu và chỉnh sửa giao diện nhanh chóng.
+* **Hệ thống xử lý (Backend):** Sử dụng ngôn ngữ C# trên nền tảng .NET 8 (ASP.NET Core Web API). Đây là nơi nhận dữ liệu, thực hiện các tính toán logic và trả kết quả về cho giao diện.
+* **Cơ sở dữ liệu (Database):** Sử dụng SQL Server để lưu trữ toàn bộ thông tin của siêu thị (thông tin sản phẩm, tài khoản khách hàng, hóa đơn...).
+
+---
+
+## 3. Cấu trúc thư mục dự án
+
+Dự án được chia làm 2 phần riêng biệt như sau:
 
 ```text
 Maketweb/
-├── frontend/                                  # Giao diện người dùng
-│   ├── assets/                                # Tài nguyên chung của UI
-│   │   ├── css/                               # File stylesheet: main.css, dashboard.css, pos.css
-│   │   └── js/                                # File JS chung cho frontend
-│   ├── js/                                    # Logic frontend theo module
-│   │   ├── api/                               # Gọi API backend
-│   │   ├── components/                        # Header, sidebar, các component UI
-│   │   ├── core/                              # Cấu hình chung, auth, routing logic
-│   │   ├── pages/                             # Logic cho từng chức năng: users, products, inventory, invoices,...
-│   │   └── utils.js                           # Hàm tiện ích chung
-│   ├── pages/                                 # Các trang HTML theo module
-│   │   ├── categories/                        # Trang danh mục
-│   │   ├── customers/                         # Trang khách hàng
-│   │   ├── inventory/                         # Trang kho
-│   │   ├── invoices/                          # Trang hóa đơn
-│   │   ├── pos/                               # Trang bán hàng POS
-│   │   ├── products/                          # Trang sản phẩm
-│   │   ├── purchase-orders/                   # Trang đơn đặt hàng
-│   │   ├── reports/                           # Trang báo cáo
-│   │   ├── settings/                          # Trang cài đặt
-│   │   ├── shifts/                            # Trang ca làm việc
-│   │   ├── suppliers/                         # Trang nhà cung cấp
-│   │   └── users/                             # Trang người dùng
-│   ├── index.html                             # Trang đăng nhập
-│   ├── dashboard.html                         # Trang dashboard chính
-│   ├── dashboard-content.html                 # Nội dung dashboard
-│   └── register.html                          # Trang đăng ký
+├── frontend/                                  # Phần giao diện hiển thị cho người dùng
+│   ├── index.html                             # Trang đăng nhập (chạy đầu tiên khi mở web)
+│   ├── dashboard.html                         # Trang quản lý chính sau khi đăng nhập thành công
+│   ├── pages/                                 # Chứa giao diện các trang chức năng (sản phẩm, hóa đơn, kho...)
+│   ├── js/                                    # Mã xử lý gửi/nhận dữ liệu từ giao diện lên Backend
+│   └── assets/                                # Các file trang trí giao diện (hình ảnh, màu sắc, font chữ)
 │
-└── SuperMarketWeb/                            # Backend ASP.NET Core
-    └── SuperMarketMini/                       # Project chính
-        ├── Controllers/                       # API controllers cho từng module
-        ├── Data/                              # DbContext, database initializer, seed data
-        ├── DTOs/                              # DTOs dùng cho request/response API
-        ├── Models/                            # Entity models tương ứng database
-        ├── Services/                          # Service layer chứa logic nghiệp vụ
-        ├── Attributes/                        # Custom attributes cho auth/authorization
-        ├── Properties/                        # Cấu hình chạy ứng dụng
-        ├── appsettings.json                   # Cấu hình chung
-        ├── appsettings.Development.json       # Cấu hình môi trường dev
-        ├── Program.cs                         # Khởi tạo ứng dụng ASP.NET Core
-        └── SuperMarketMini.csproj             # File project .NET
-``` 
-
-## 4. Backend: Cấu trúc và luồng hoạt động
-
-Dự án backend nằm trong thư mục [SuperMarketWeb/SuperMarketMini](SuperMarketWeb/SuperMarketMini) và được xây dựng bằng ASP.NET Core Web API trên .NET 8.
-
-### 4.1 Cấu trúc backend chi tiết
-
-```text
-SuperMarketWeb/SuperMarketMini/
-├── Controllers/                     # Các API endpoint
-│   ├── AuthController.cs           # Đăng nhập, xác thực, JWT
-│   ├── UsersController.cs          # Quản lý người dùng
-│   ├── ProductsController.cs       # CRUD sản phẩm
-│   ├── CategoriesController.cs     # CRUD danh mục
-│   ├── InventoryController.cs      # Quản lý kho và tồn kho
-│   ├── InvoicesController.cs       # Quản lý hóa đơn
-│   ├── POSController.cs            # Chức năng bán hàng POS
-│   ├── PurchaseOrdersController.cs # Đơn đặt hàng
-│   ├── SuppliersController.cs      # Quản lý nhà cung cấp
-│   ├── CustomersController.cs      # Quản lý khách hàng
-│   ├── ReportsController.cs        # Báo cáo
-│   ├── ShiftsController.cs         # Ca làm việc
-│   ├── AuditLogsController.cs      # Nhật ký hệ thống
-│   └── PaymentAccountsController.cs
-│
-├── Services/                        # Logic nghiệp vụ
-│   ├── JwtService.cs               # Tạo và validate JWT
-│   ├── AuthService.cs              # Xử lý đăng nhập, phân quyền
-│   ├── InventoryService.cs         # Cập nhật kho, tồn kho
-│   ├── QRCodeService.cs            # Quản lý QR code
-│   └── BarcodeValidator.cs         # Validate mã vạch
-│
-├── Models/                          # Các entity tương ứng bảng dữ liệu
-│   ├── User.cs                     # Người dùng
-│   ├── Product.cs                  # Sản phẩm
-│   ├── Category.cs                 # Danh mục
-│   ├── Inventory.cs                # Tồn kho
-│   ├── Invoice.cs                  # Hóa đơn
-│   ├── InvoiceItem.cs              # Chi tiết hóa đơn
-│   ├── Supplier.cs                 # Nhà cung cấp
-│   ├── Customer.cs                 # Khách hàng
-│   └── AuditLog.cs                 # Nhật ký
-│
-├── DTOs/                            # Request/response model cho API
-│   ├── Auth/                       # DTO cho xác thực
-│   └── Inventory/                  # DTO cho kho
-│
-├── Data/                            # Database context và khởi tạo dữ liệu
-│   ├── ApplicationDbContext.cs     # EF Core DbContext
-│   └── DbInitializer.cs            # Seed dữ liệu ban đầu
-│
-├── Attributes/                      # Custom attribute xác thực phân quyền
-│   ├── PermissionAuthorizeAttribute.cs
-│   └── RoleAuthorizeAttribute.cs
-│
-├── Program.cs                       # Cấu hình DI, JWT, Swagger, CORS
-├── appsettings.json                 # Cấu hình chung
-├── appsettings.Development.json     # Cấu hình môi trường phát triển
-└── SuperMarketMini.csproj           # File project .NET
+└── SuperMarketWeb/                            # Phần xử lý dữ liệu bên dưới (Backend C#)
+    └── SuperMarketMini/                       # Thư mục chính chứa mã nguồn
+        ├── Controllers/                       # Nơi định nghĩa các cổng kết nối API (cổng đăng nhập, lấy danh sách sản phẩm...)
+        ├── Services/                          # Nơi thực hiện các tính toán logic và xử lý nghiệp vụ
+        ├── Models/                            # Cấu trúc của các bảng dữ liệu (Bảng Sản phẩm, Bảng Hóa đơn...)
+        ├── Data/                              # Nơi kết nối và tự động khởi tạo dữ liệu mẫu ban đầu
+        ├── appsettings.json                   # File cấu hình của dự án (chứa địa chỉ kết nối Database SQL Server)
+        └── SuperMarketMini.sln                # File chạy dự án bằng Visual Studio
 ```
 
-### 4.2 Luồng xử lý request
-
-1. Client gửi request từ frontend đến API endpoint trong Controllers.
-2. Controller nhận request và gọi Service tương ứng để xử lý nghiệp vụ.
-3. Service thao tác với Entity Framework Core thông qua DbContext.
-4. Kết quả được trả về cho frontend dưới dạng JSON.
-
-Ví dụ luồng đăng nhập:
-
-- Frontend gọi endpoint `/api/Auth/login`
-- `AuthController` nhận request
-- `AuthService` xác thực username/password
-- `JwtService` tạo access token JWT
-- Frontend lưu token và dùng cho các request tiếp theo
-
-### 4.3 Xác thực và phân quyền
-
-Backend sử dụng JWT để xác thực người dùng.
-
-- Token được tạo trong [SuperMarketWeb/SuperMarketMini/Services/JwtService.cs](SuperMarketWeb/SuperMarketMini/Services/JwtService.cs)
-- Cấu hình JWT nằm trong [SuperMarketWeb/SuperMarketMini/Program.cs](SuperMarketWeb/SuperMarketMini/Program.cs)
-- Các quyền/role được kiểm tra thông qua các attribute trong [SuperMarketWeb/SuperMarketMini/Attributes](SuperMarketWeb/SuperMarketMini/Attributes)
-
-### 4.4 Database
-
-Backend sử dụng Entity Framework Core với SQL Server.
-
-- DbContext: [SuperMarketWeb/SuperMarketMini/Data/ApplicationDbContext.cs](SuperMarketWeb/SuperMarketMini/Data/ApplicationDbContext.cs)
-- Khởi tạo dữ liệu mẫu: [SuperMarketWeb/SuperMarketMini/Data/DbInitializer.cs](SuperMarketWeb/SuperMarketMini/Data/DbInitializer.cs)
-- Khi ứng dụng khởi động, database sẽ được tạo tự động nếu chưa tồn tại.
-
-### 4.5 API documentation
-
-API được tích hợp Swagger/OpenAPI.
-
-- Khi chạy backend, truy cập: http://localhost:5071/swagger
-- Swagger giúp bạn test trực tiếp các endpoint mà không cần Postman.
-
-## 5. Yêu cầu hệ thống
-
-- .NET SDK 8.0+
-- SQL Server (khuyến nghị SQL Server Express)
-- Visual Studio 2022 hoặc VS Code
-- Trình duyệt hiện đại
-
-## 6. Cài đặt và chạy dự án
-
-### 6.1 Backend
-
-1. Mở terminal tại thư mục:
-
-```bash
-cd SuperMarketWeb/SuperMarketMini
-```
-
-2. Khôi phục package:
-
-```bash
-dotnet restore
-```
-
-3. Kiểm tra cấu hình kết nối cơ sở dữ liệu trong:
-
-- [SuperMarketWeb/SuperMarketMini/appsettings.json](SuperMarketWeb/SuperMarketMini/appsettings.json)
-- [SuperMarketWeb/SuperMarketMini/appsettings.Development.json](SuperMarketWeb/SuperMarketMini/appsettings.Development.json)
-
-Mặc định dự án đang dùng:
-
-```json
-"DefaultConnection": "Server=.\\SQLEXPRESS;Database=SupermarketDB;Trusted_Connection=True;TrustServerCertificate=True;"
-```
-
-Nếu máy bạn dùng SQL Server instance khác, hãy sửa chuỗi kết nối phù hợp.
-
-4. Chạy backend:
-
-```bash
-dotnet run
-```
-
-Sau khi chạy, API sẽ mở tại:
-
-- http://localhost:5071
-- Swagger UI: http://localhost:5071/swagger
-
-### 6.2 Frontend
-
-Frontend là các file tĩnh nên bạn có thể mở trực tiếp file index bằng trình duyệt, hoặc chạy một máy chủ tĩnh.
-
-Ví dụ dùng Python:
-
-```bash
-cd frontend
-python -m http.server 3000
-```
-
-Sau đó mở:
-
-- http://localhost:3000/index.html
-
-Hoặc mở trực tiếp file:
-
-```text
-frontend/index.html
-```
-
-> Lưu ý: frontend đang gọi API backend tại `http://localhost:5071/api` như được cấu hình trong [frontend/js/core/config.js](frontend/js/core/config.js).
-
-## 7. Tài khoản demo
-
-Theo giao diện đăng nhập, dự án có tài khoản demo như sau:
-
-- Admin: `admin / Admin@123`
-
-## 8. API và Swagger
-
-Sau khi backend chạy, bạn có thể xem và test API qua Swagger tại:
-
-- http://localhost:5071/swagger
-
-## 9. Ghi chú
-
-- Dự án hiện đang dùng cơ chế tạo database tự động khi khởi động backend.
-- Nếu gặp lỗi kết nối SQL Server, hãy kiểm tra lại SQL Server Express, instance tên `SQLEXPRESS` hoặc chỉnh sửa chuỗi kết nối trong file cấu hình.
-- Nếu cần, bạn có thể mở project bằng Visual Studio và chạy solution [SuperMarketWeb/SuperMarketMini.sln](SuperMarketWeb/SuperMarketMini.sln).
-
-## 10. Khởi động nhanh
-
-Nếu bạn muốn chạy nhanh:
-
-```bash
-cd SuperMarketWeb/SuperMarketMini
-dotnet run
-```
-
-Mở thêm một terminal:
-
-```bash
-cd frontend
-python -m http.server 3000
-```
-
-Sau đó truy cập:
-
-- Frontend: http://localhost:3000/index.html
-- Backend API: http://localhost:5071
-- Swagger: http://localhost:5071/swagger
-
-- .NET SDK 8.0+
-- SQL Server (khuyến nghị SQL Server Express)
-- Visual Studio 2022 hoặc VS Code
-- Trình duyệt hiện đại
-
-## 5. Cài đặt và chạy dự án
-
-### 5.1 Backend
-
-1. Mở terminal tại thư mục:
-
-```bash
-cd SuperMarketWeb/SuperMarketMini
-```
-
-2. Khôi phục package:
-
-```bash
-dotnet restore
-```
-
-3. Kiểm tra cấu hình kết nối cơ sở dữ liệu trong:
-
-- [SuperMarketWeb/SuperMarketMini/appsettings.json](SuperMarketWeb/SuperMarketMini/appsettings.json)
-- [SuperMarketWeb/SuperMarketMini/appsettings.Development.json](SuperMarketWeb/SuperMarketMini/appsettings.Development.json)
-
-Mặc định dự án đang dùng:
-
-```json
-"DefaultConnection": "Server=.\\SQLEXPRESS;Database=SupermarketDB;Trusted_Connection=True;TrustServerCertificate=True;"
-```
-
-Nếu máy bạn dùng SQL Server instance khác, hãy sửa chuỗi kết nối phù hợp.
-
-4. Chạy backend:
-
-```bash
-dotnet run
-```
-
-Sau khi chạy, API sẽ mở tại:
-
-- http://localhost:5071
-- Swagger UI: http://localhost:5071/swagger
-
-### 5.2 Frontend
-
-Frontend là các file tĩnh nên bạn có thể mở trực tiếp file index bằng trình duyệt, hoặc chạy một máy chủ tĩnh.
-
-Ví dụ dùng Python:
-
-```bash
-cd frontend
-python -m http.server 3000
-```
-
-Sau đó mở:
-
-- http://localhost:3000/index.html
-
-Hoặc mở trực tiếp file:
-
-```text
-frontend/index.html
-```
-
-> Lưu ý: frontend đang gọi API backend tại `http://localhost:5071/api` như được cấu hình trong [frontend/js/core/config.js](frontend/js/core/config.js).
-
-## 6. Tài khoản demo
-
-Theo giao diện đăng nhập, dự án có tài khoản demo như sau:
-
-- Admin: `admin / Admin@123`
-
-## 7. API và Swagger
-
-Sau khi backend chạy, bạn có thể xem và test API qua Swagger tại:
-
-- http://localhost:5071/swagger
-
-## 8. Ghi chú
-
-- Dự án hiện đang dùng cơ chế tạo database tự động khi khởi động backend.
-- Nếu gặp lỗi kết nối SQL Server, hãy kiểm tra lại SQL Server Express, instance tên `SQLEXPRESS` hoặc chỉnh sửa chuỗi kết nối trong file cấu hình.
-- Nếu cần, bạn có thể mở project bằng Visual Studio và chạy solution [SuperMarketWeb/SuperMarketMini.sln](SuperMarketWeb/SuperMarketMini.sln).
-
-## 9. Khởi động nhanh
-
-Nếu bạn muốn chạy nhanh:
-
-```bash
-cd SuperMarketWeb/SuperMarketMini
-dotnet run
-```
-
-Mở thêm một terminal:
-
-```bash
-cd frontend
-python -m http.server 3000
-```
-
-Sau đó truy cập:
-
-- Frontend: http://localhost:3000/index.html
-- Backend API: http://localhost:5071
-- Swagger: http://localhost:5071/swagger
+---
+
+## 4. Hướng dẫn cài đặt và chạy dự án (Từng bước chi tiết)
+
+### Bước 1: Chuẩn bị công cụ trên máy tính
+Hãy đảm bảo máy tính của bạn đã cài sẵn các công cụ sau:
+1. **.NET SDK 8.0** hoặc phiên bản mới hơn.
+2. **SQL Server** (khuyến nghị dùng phiên bản miễn phí SQL Server Express).
+3. Phần mềm viết code: **Visual Studio 2022** hoặc **VS Code**.
+
+---
+
+### Bước 2: Chạy phần xử lý Backend
+1. Mở cửa sổ dòng lệnh (Terminal hoặc Command Prompt) tại thư mục `SuperMarketWeb/SuperMarketMini`.
+2. Kiểm tra thông tin kết nối cơ sở dữ liệu trong file `appsettings.json` tại dòng:
+   ```json
+   "DefaultConnection": "Server=.\\SQLEXPRESS;Database=SupermarketDB;Trusted_Connection=True;TrustServerCertificate=True;"
+   ```
+   *Lưu ý:* Nếu SQL Server trên máy bạn có tên khác (ví dụ dùng LocalDB hoặc phiên bản SQL Server khác), hãy sửa lại cụm `Server=.\\SQLEXPRESS` cho đúng tên máy chủ của bạn.
+3. Chạy lệnh sau để tải các thư viện cần thiết và khởi động hệ thống Backend:
+   ```bash
+   dotnet run
+   ```
+4. Khi chạy thành công, hệ thống sẽ tự động tạo cơ sở dữ liệu tên là `SupermarketDB` trên SQL Server của bạn và nạp sẵn một số dữ liệu mẫu (bạn không cần tạo bảng bằng tay).
+5. Bạn có thể kiểm tra xem Backend đã hoạt động chưa bằng cách mở trình duyệt và truy cập:
+   * **http://localhost:5071/swagger** (Đây là trang tài liệu hướng dẫn API, giúp bạn gọi thử các tính năng trực tiếp trên web mà không cần viết code).
+
+---
+
+### Bước 3: Chạy giao diện Frontend
+Vì phần giao diện được xây dựng từ các file web tĩnh (HTML/JS), bạn có 3 cách để khởi động:
+
+* **Cách 1: Sử dụng tiện ích Live Server trong VS Code (Khuyên dùng)**
+  1. Mở thư mục `frontend` bằng công cụ **VS Code**.
+  2. Bấm vào mục **Extensions** (biểu tượng hình vuông ở thanh bên trái), tìm và cài đặt extension tên là **Live Server**.
+  3. Nhấn chuột phải vào file `index.html` chọn **Open with Live Server**.
+  4. Hệ thống sẽ tự động mở trình duyệt và chạy trang đăng nhập tại địa chỉ dạng: `http://127.0.0.1:5500/index.html`.
+
+* **Cách 2: Sử dụng dòng lệnh Python (Nếu máy đã cài sẵn Python)**
+  1. Mở cửa sổ dòng lệnh tại thư mục `frontend`.
+  2. Chạy lệnh:
+     ```bash
+     python -m http.server 3000
+     ```
+  3. Mở trình duyệt và truy cập: `http://localhost:3000/index.html`
+
+* **Cách 3: Mở trực tiếp bằng trình duyệt**
+  * Bạn chỉ cần nhấn đúp chuột vào file `frontend/index.html`. Trình duyệt của bạn sẽ tự động mở trang web lên. Tuy nhiên, cách này đôi khi có thể bị lỗi chặn bảo mật của trình duyệt khi gửi dữ liệu lên Backend, nên hãy ưu tiên sử dụng Cách 1 hoặc Cách 2.
+
+---
+
+## 5. Tài khoản dùng thử (Demo)
+
+Khi màn hình đăng nhập hiển thị, bạn hãy nhập tài khoản mặc định sau để vào hệ thống:
+* **Tên đăng nhập (Username):** `admin`
+* **Mật khẩu (Password):** `Admin@123`
+
+---
+
+## 6. Hướng dẫn kiểm tra thử API trên Swagger (Dành cho các bạn mới)
+
+Trang Swagger hiển thị các cổng kết nối dữ liệu (API) của hệ thống. Để gọi thử các API yêu cầu quyền đăng nhập bảo mật, bạn làm theo các bước sau:
+
+1. Tìm đến mục **Auth** trên trang Swagger, nhấn vào API `/api/Auth/login` (dùng để đăng nhập).
+2. Nhấn nút **Try it out** ở góc phải, điền thông tin đăng nhập mẫu (`admin` và `Admin@123`) rồi nhấn nút **Execute** (Chạy).
+3. Kéo xuống phần kết quả bên dưới (Response), tìm và sao chép (copy) đoạn mã ký tự dài trong phần `"token": "..."` (lưu ý không copy dấu ngoặc kép).
+4. Kéo màn hình lên phía trên cùng bên phải, nhấn vào nút **Authorize** (biểu tượng hình chiếc khóa).
+5. Nhập vào ô trống chữ `Bearer ` (có một dấu cách ở cuối) rồi dán đoạn mã token bạn vừa copy vào. Ví dụ: `Bearer eyJhbGciOiJIUzI1NiIsIn...`
+6. Nhấn nút **Authorize** rồi nhấn **Close** để đóng cửa sổ. Bây giờ bạn đã có quyền bấm gọi thử tất cả các API khác trên trang Swagger!
+
+---
+
+## 7. Các lỗi thường gặp và cách khắc phục
+
+* **Lỗi: Không kết nối được cơ sở dữ liệu (Database Connection Error)**
+  * *Biểu hiện:* Chương trình Backend tắt ngay sau khi chạy lệnh `dotnet run`, hoặc báo lỗi đỏ liên quan đến SQL Server.
+  * *Cách sửa:* Hãy chắc chắn rằng dịch vụ SQL Server (SQLEXPRESS) đang được bật trên máy tính của bạn. Mở file `appsettings.json` và kiểm tra lại dòng kết nối `DefaultConnection`. Nếu bạn cài SQL Server bản mặc định LocalDB của Microsoft, hãy thử sửa thành:
+    `"Server=(localdb)\\mssqllocaldb;Database=SupermarketDB;Trusted_Connection=True;TrustServerCertificate=True;"`
+* **Lỗi: Không tải được dữ liệu trên trang Web (Lỗi CORS)**
+  * *Biểu hiện:* Đăng nhập thành công nhưng vào Dashboard không hiển thị thông tin sản phẩm, nhấn phím F12 thấy báo lỗi đỏ ghi là "CORS".
+  * *Cách sửa:* Đảm bảo Backend đang được khởi động ổn định ở cổng `http://localhost:5071`. Bạn có thể kiểm tra cổng này trong file `frontend/js/core/config.js` tại dòng `API_BASE_URL`.
+
+Chúc các bạn học tập và chạy thử dự án thành công!
